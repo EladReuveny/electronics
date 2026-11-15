@@ -21,7 +21,7 @@ export type NewItem = typeof schema.items.$inferInsert;
 export type Order = typeof schema.orders.$inferSelect;
 export type NewOrder = typeof schema.orders.$inferInsert;
 
-export type cart = typeof schema.carts.$inferSelect;
+export type Cart = typeof schema.carts.$inferSelect;
 export type NewCart = typeof schema.carts.$inferInsert;
 
 export type Wishlist = typeof schema.wishlists.$inferSelect;

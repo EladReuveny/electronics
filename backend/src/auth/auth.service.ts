@@ -1,3 +1,4 @@
+import { getError } from '@app/common/utils/utils';
 import { NotificationsService } from '@app/infrastructure/notifications/notifications.service';
 import {
   BadRequestException,
@@ -81,11 +82,11 @@ export class AuthService {
       throw new InternalServerErrorException('Failed to create user');
     }
 
-    try {
-      this.notificationsService.sendWelcomeEmail(newUser.email);
-    } catch (err: unknown) {
-      this.logger.error(`Failed to send welcome email: ${err}`);
-    }
+    void this.notificationsService
+      .sendWelcomeEmail(newUser.email)
+      .catch((err: unknown) => {
+        this.logger.error(`Failed to send welcome email: ${getError(err)}`);
+      });
 
     const payload: JwtPayload = {
       sub: newUser.id,
@@ -107,20 +108,20 @@ export class AuthService {
   }
 
   private async generateJwtToken(payload: JwtPayload) {
-    return this.jwtService.sign(payload);
+    return this.jwtService.signAsync(payload);
   }
 
   async forgotPassword(email: string) {
     const user = await this.usersService.findUserByEmail(email);
 
     if (user) {
-      try {
-        this.notificationsService.sendPasswordResetEmail(user);
-      } catch (err: unknown) {
-        this.logger.error(
-          `Failed to send password reset email to user with email ${email}: ${err}`,
-        );
-      }
+      void this.notificationsService
+        .sendPasswordResetEmail(user)
+        .catch((err: unknown) => {
+          this.logger.error(
+            `Failed to send password reset email to user with email ${email}: ${getError(err)}`,
+          );
+        });
     }
 
     return {

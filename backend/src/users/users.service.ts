@@ -1,3 +1,5 @@
+import { getError } from '@app/common/utils/utils';
+import { FILE_UPLOAD_AVATARS_FOLDER } from '@app/infrastructure/cloudinary/cloudinary.constants';
 import { CloudinaryService } from '@app/infrastructure/cloudinary/cloudinary.service';
 import { DB_CLIENT } from '@app/infrastructure/db/db.constants';
 import {
@@ -25,7 +27,6 @@ import { CreateUserDto } from '../auth/dto/create-user.dto';
 import { AuthUser } from '../auth/types/auth.types';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { FILE_UPLOAD_AVATARS_FOLDER } from '@app/infrastructure/cloudinary/cloudinary.constants';
 
 @Injectable()
 export class UsersService {
@@ -43,7 +44,7 @@ export class UsersService {
     const cachedUser = await this.redis.get(key);
 
     if (cachedUser) {
-      return JSON.parse(cachedUser);
+      return JSON.parse(cachedUser) as User;
     }
 
     const user = await this.db.query.users.findFirst({
@@ -88,7 +89,7 @@ export class UsersService {
     const cachedUsers = await this.redis.get(key);
 
     if (cachedUsers) {
-      return JSON.parse(cachedUsers);
+      return JSON.parse(cachedUsers) as User[];
     }
 
     const users = await this.db.query.users.findMany();
@@ -103,7 +104,7 @@ export class UsersService {
     const cachedUser = await this.redis.get(key);
 
     if (cachedUser) {
-      return JSON.parse(cachedUser);
+      return JSON.parse(cachedUser) as User;
     }
 
     const user = await this.db.query.users.findFirst({
@@ -143,10 +144,10 @@ export class UsersService {
         formData.avatarUrl = secure_url;
       } catch (err: unknown) {
         this.logger.error(
-          `Failed to upload avatar image to Cloudinary: ${err}`,
+          `Failed to upload avatar image to Cloudinary: ${getError(err)}`,
         );
         throw new ServiceUnavailableException(
-          `Failed to upload avatar image to Cloudinary: ${err}`,
+          `Failed to upload avatar image to Cloudinary: ${getError(err).message}`,
         );
       }
     }
@@ -229,6 +230,7 @@ export class UsersService {
 
   sanitizeUserWithoutPassword(user: User): Omit<User, 'password'> {
     const { password, ...rest } = user;
+    void password;
 
     return rest;
   }
@@ -238,7 +240,9 @@ export class UsersService {
     const cachedUsersCount = await this.redis.get(key);
 
     if (cachedUsersCount) {
-      return JSON.parse(cachedUsersCount);
+      return JSON.parse(cachedUsersCount) as {
+        usersCount: number;
+      };
     }
 
     const [result] = await this.db.select({ usersCount: count() }).from(users);

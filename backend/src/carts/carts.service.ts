@@ -1,6 +1,11 @@
 import { DB_CLIENT } from '@app/infrastructure/db/db.constants';
 import { carts, items, wishlistsProducts } from '@app/infrastructure/db/schema';
-import type { Db } from '@app/infrastructure/db/schema.types';
+import type {
+  Cart,
+  Db,
+  Item,
+  Product,
+} from '@app/infrastructure/db/schema.types';
 import {
   REDIS_CACHE_TTL_SECONDS,
   REDIS_CLIENT,
@@ -25,7 +30,7 @@ export class CartsService {
     const cachedCarts = await this.redis.get(key);
 
     if (cachedCarts) {
-      return JSON.parse(cachedCarts);
+      return JSON.parse(cachedCarts) as Cart[];
     }
 
     const carts = await this.db.query.carts.findMany();
@@ -35,12 +40,16 @@ export class CartsService {
     return carts;
   }
 
-  async findOne(cartId: string) {
+  async findOne(
+    cartId: string,
+  ): Promise<Cart & { items: (Item & { product: Product | null })[] }> {
     const key = `carts:${cartId}`;
     const cachedCart = await this.redis.get(key);
 
     if (cachedCart) {
-      return JSON.parse(cachedCart);
+      return JSON.parse(cachedCart) as Cart & {
+        items: (Item & { product: Product | null })[];
+      };
     }
 
     const cart = await this.db.query.carts.findFirst({
@@ -309,7 +318,9 @@ export class CartsService {
     const cachedCart = await this.redis.get(key);
 
     if (cachedCart) {
-      return JSON.parse(cachedCart);
+      return JSON.parse(cachedCart) as Cart & {
+        items: (Item & { product: Product })[];
+      };
     }
 
     const cart = await this.db.query.carts.findFirst({

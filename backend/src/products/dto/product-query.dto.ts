@@ -1,9 +1,8 @@
 import { categoryEnum } from '@app/infrastructure/db/schema';
 import type { Category } from '@app/infrastructure/db/schema.types';
-import { Transform, Type } from 'class-transformer';
+import { Type } from 'class-transformer';
 import {
   IsBoolean,
-  IsEnum,
   IsIn,
   IsNumber,
   IsOptional,

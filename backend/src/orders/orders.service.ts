@@ -1,6 +1,12 @@
+import { getError } from '@app/common/utils/utils';
 import { DB_CLIENT } from '@app/infrastructure/db/db.constants';
 import { carts, items, orders, products } from '@app/infrastructure/db/schema';
-import type { Db } from '@app/infrastructure/db/schema.types';
+import type {
+  Db,
+  Item,
+  Order,
+  Product,
+} from '@app/infrastructure/db/schema.types';
 import { NotificationsService } from '@app/infrastructure/notifications/notifications.service';
 import {
   REDIS_CACHE_TTL_SECONDS,
@@ -108,14 +114,16 @@ export class OrdersService {
         );
       }
 
-      this.notificationsService.sendOrderConfirmationEmail(
-        user.email,
-        order.id,
-      );
+      void this.notificationsService
+        .sendOrderConfirmationEmail(user.email, order.id)
+        .catch((err: unknown) => {
+          this.logger.error(
+            `Failed to send order confirmation email for order with id ${order.id}: ${getError(err)}`,
+          );
+        });
     } catch (err: unknown) {
-      this.logger.error(
-        `Failed to send order confirmation email for order with id ${order.id}: ${err}`,
-      );
+      this.logger.error(getError(err));
+      throw err;
     }
 
     await this.redisService.invalidateCacheByKeys([
@@ -148,7 +156,7 @@ export class OrdersService {
     const cachedOrders = await this.redis.get(key);
 
     if (cachedOrders) {
-      return JSON.parse(cachedOrders);
+      return JSON.parse(cachedOrders) as Order[];
     }
 
     const orders = await this.db.query.orders.findMany();
@@ -198,7 +206,9 @@ export class OrdersService {
     const cachedOrder = await this.redis.get(key);
 
     if (cachedOrder) {
-      return JSON.parse(cachedOrder);
+      return JSON.parse(cachedOrder) as Order & {
+        items: (Item & { product: Product })[];
+      };
     }
 
     const order = await this.db.query.orders.findFirst({
@@ -277,7 +287,9 @@ export class OrdersService {
     const cachedOrders = await this.redis.get(key);
 
     if (cachedOrders) {
-      return JSON.parse(cachedOrders);
+      return JSON.parse(cachedOrders) as (Order & {
+        items: (Item & { product: Product })[];
+      })[];
     }
 
     const orders = await this.db.query.orders.findMany({
@@ -387,7 +399,9 @@ export class OrdersService {
     const cachedOrdersCount = await this.redis.get(key);
 
     if (cachedOrdersCount) {
-      return JSON.parse(cachedOrdersCount);
+      return JSON.parse(cachedOrdersCount) as {
+        ordersCount: number;
+      };
     }
 
     const [result] = await this.db

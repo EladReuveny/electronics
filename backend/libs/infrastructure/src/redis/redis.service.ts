@@ -7,7 +7,10 @@ export class RedisService {
   constructor(@Inject(REDIS_CLIENT) private readonly redis: Redis) {}
 
   async deleteKeysByPattern(pattern: string): Promise<void> {
-    const stream = this.redis.scanStream({ match: pattern, count: 100 });
+    const stream = this.redis.scanStream({
+      match: pattern,
+      count: 100,
+    }) as AsyncIterable<string[]>;
     const pipeline = this.redis.pipeline();
     let found = false;
 

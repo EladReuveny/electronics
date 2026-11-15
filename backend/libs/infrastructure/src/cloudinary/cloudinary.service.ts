@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { v2 as cloudinaryInstance, UploadApiResponse } from 'cloudinary';
 import 'multer';
 import { CLOUDINARY_CLIENT } from './cloudinary.constants';
+import { getError } from '@app/common/utils/utils';
 
 @Injectable()
 export class CloudinaryService {
@@ -24,7 +25,7 @@ export class CloudinaryService {
             unique_filename: true,
           },
           (error, result) => {
-            if (error) return reject(error);
+            if (error) return reject(getError(error));
             if (!result)
               return reject(new Error('Cloudinary upload returned no result'));
             return resolve(result);

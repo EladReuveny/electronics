@@ -23,14 +23,16 @@ export class RolesGuard implements CanActivate {
 
     if (!requiredRoles) return true;
 
-    const req = context.switchToHttp().getRequest<Request>();
-    const user: JwtPayload | null = req['user'];
+    const req = context
+      .switchToHttp()
+      .getRequest<Request & { user?: JwtPayload }>();
+    const user = req['user'];
 
     if (!user) {
       throw new UnauthorizedException('Authentication required.');
     }
 
-    const isAuthorized = requiredRoles.some((role) => user.role === role);
+    const isAuthorized = requiredRoles.some((role) => role === user.role);
 
     if (!isAuthorized) {
       throw new ForbiddenException(

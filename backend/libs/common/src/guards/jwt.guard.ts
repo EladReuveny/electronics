@@ -25,11 +25,11 @@ export class JwtGuard implements CanActivate {
       req['user'] = payload;
 
       return true;
-    } catch (err: unknown) {
+    } catch {
       throw new UnauthorizedException('Invalid or expired token.');
     }
   }
   private extractTokenFromCookie(req: Request) {
-    return req.cookies?.['access-token'];
+    return req.cookies?.['access-token'] as string;
   }
 }

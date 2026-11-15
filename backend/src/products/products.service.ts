@@ -2,7 +2,7 @@ import { FILE_UPLOAD_PRODUCTS_FOLDER } from '@app/infrastructure/cloudinary/clou
 import { CloudinaryService } from '@app/infrastructure/cloudinary/cloudinary.service';
 import { DB_CLIENT } from '@app/infrastructure/db/db.constants';
 import { products } from '@app/infrastructure/db/schema';
-import type { Db } from '@app/infrastructure/db/schema.types';
+import type { Db, Product } from '@app/infrastructure/db/schema.types';
 import {
   REDIS_CACHE_TTL_SECONDS,
   REDIS_CLIENT,
@@ -20,6 +20,7 @@ import Redis from 'ioredis';
 import { CreateProductDto } from './dto/create-product.dto';
 import { ProductQueryDto } from './dto/product-query.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { getError } from '@app/common/utils/utils';
 
 @Injectable()
 export class ProductsService {
@@ -49,7 +50,7 @@ export class ProductsService {
         createProductDto.imageUrl = secure_url;
       } catch (err: unknown) {
         throw new ServiceUnavailableException(
-          `Failed to upload product image to Cloudinary: ${err}`,
+          `Failed to upload product image to Cloudinary: ${getError(err)}`,
         );
       }
     }
@@ -69,7 +70,7 @@ export class ProductsService {
     const cachedProducts = await this.redis.get(key);
 
     if (cachedProducts) {
-      return JSON.parse(cachedProducts);
+      return JSON.parse(cachedProducts) as Product[];
     }
 
     const products = await this.db.query.products.findMany();
@@ -88,7 +89,7 @@ export class ProductsService {
     const cachedProduct = await this.redis.get(key);
 
     if (cachedProduct) {
-      return JSON.parse(cachedProduct);
+      return JSON.parse(cachedProduct) as Product;
     }
 
     const product = await this.db.query.products.findFirst({
@@ -124,7 +125,7 @@ export class ProductsService {
         updateProductDto.imageUrl = secure_url;
       } catch (err: unknown) {
         throw new ServiceUnavailableException(
-          `Failed to upload product image to Cloudinary: ${err}`,
+          `Failed to upload product image to Cloudinary: ${getError(err)}`,
         );
       }
     }
@@ -164,7 +165,7 @@ export class ProductsService {
     const cachedProducts = await this.redis.get(key);
 
     if (cachedProducts) {
-      return JSON.parse(cachedProducts);
+      return JSON.parse(cachedProducts) as Product[];
     }
 
     const [sortField, sortOrder] = query.orderBy?.split('-') ?? [];
@@ -216,7 +217,10 @@ export class ProductsService {
     const cachedProductsCount = await this.redis.get(key);
 
     if (cachedProductsCount) {
-      return JSON.parse(cachedProductsCount);
+      return JSON.parse(cachedProductsCount) as {
+        productsCount: number;
+        categoriesCount: number;
+      };
     }
 
     const [result] = await this.db

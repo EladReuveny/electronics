@@ -1,6 +1,10 @@
 import { DB_CLIENT } from '@app/infrastructure/db/db.constants';
 import { wishlists, wishlistsProducts } from '@app/infrastructure/db/schema';
-import type { Db } from '@app/infrastructure/db/schema.types';
+import type {
+  Db,
+  Product,
+  Wishlist,
+} from '@app/infrastructure/db/schema.types';
 import {
   REDIS_CACHE_TTL_SECONDS,
   REDIS_CLIENT,
@@ -24,7 +28,7 @@ export class WishlistsService {
     const cachedWishlists = await this.redis.get(key);
 
     if (cachedWishlists) {
-      return JSON.parse(cachedWishlists);
+      return JSON.parse(cachedWishlists) as Wishlist[];
     }
 
     const wishlists = await this.db.query.wishlists.findMany();
@@ -43,7 +47,7 @@ export class WishlistsService {
     const cachedWishlist = await this.redis.get(key);
 
     if (cachedWishlist) {
-      return JSON.parse(cachedWishlist);
+      return JSON.parse(cachedWishlist) as Wishlist;
     }
 
     const wishlist = await this.db.query.wishlists.findFirst({
@@ -111,7 +115,9 @@ export class WishlistsService {
     const cachedWishlist = await this.redis.get(key);
 
     if (cachedWishlist) {
-      return JSON.parse(cachedWishlist);
+      return JSON.parse(cachedWishlist) as Wishlist & {
+        products: Product[];
+      };
     }
 
     const wishlist = await this.db.query.wishlists.findFirst({
