@@ -208,6 +208,7 @@ export class CartsService {
       'carts',
       `carts:${cart.id}`,
       `carts:users:${userId}`,
+      `wishlists:users:${userId}`,
     ]);
 
     return updatedCart;

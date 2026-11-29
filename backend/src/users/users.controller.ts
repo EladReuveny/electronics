@@ -1,5 +1,5 @@
+import { CurrentUser } from '@app/common/decorators/current-user.decorator';
 import { Roles } from '@app/common/decorators/roles.decorator';
-import { User } from '@app/common/decorators/user.decorator';
 import { JwtGuard } from '@app/common/guards/jwt.guard';
 import { RolesGuard } from '@app/common/guards/roles.guard';
 import {
@@ -48,7 +48,7 @@ export class UsersController {
 
   @Get('me')
   @UseGuards(JwtGuard)
-  async findMe(@User('sub') userId: string) {
+  async findMe(@CurrentUser('sub') userId: string) {
     const user = await this.usersService.findMe(userId);
 
     return this.usersService.sanitizeUserWithoutPassword(user);

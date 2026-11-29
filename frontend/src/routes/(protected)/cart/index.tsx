@@ -5,15 +5,15 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckCircle, Heart, Minus, ShoppingCart, XCircle } from "lucide-react";
 import LoadingSpinner from "../../../components/LoadingSpinner";
 import PageTitle from "../../../components/PageTitle";
 import StartShopping from "../../../components/StartShopping";
 import { cartsApi } from "../../../features/carts/carts.api";
 import { cartsKeys } from "../../../features/carts/carts.keys";
+import type { CreateOrderDto } from "../../../features/orders/order.types";
 import { ordersApi } from "../../../features/orders/orders.api";
-import { ordersKeys } from "../../../features/orders/orders.keys";
 import { productsKeys } from "../../../features/products/products.keys";
 import { usersApi } from "../../../features/users/users.api";
 import { usersKeys } from "../../../features/users/users.keys";
@@ -32,7 +32,6 @@ export const Route = createFileRoute("/(protected)/cart/")({
 });
 
 function CartPage() {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const {
@@ -70,12 +69,15 @@ function CartPage() {
   });
 
   const checkoutMutation = useMutation({
-    mutationFn: (createOrderDto: { shippingAddress: string }) =>
-      ordersApi.checkout(createOrderDto),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: cartsKeys.all });
-      queryClient.invalidateQueries({ queryKey: ordersKeys.all });
-      queryClient.invalidateQueries({ queryKey: productsKeys.all });
+    mutationFn: ({
+      createOrderDto,
+      checkoutAttemptId,
+    }: {
+      createOrderDto: CreateOrderDto;
+      checkoutAttemptId: string;
+    }) => ordersApi.checkout(createOrderDto, checkoutAttemptId),
+    onSuccess: (data) => {
+      window.location.href = data.url ?? "";
     },
     onError: (err) => handleError(err),
   });
@@ -93,12 +95,14 @@ function CartPage() {
       return;
     }
 
-    checkoutMutation.mutate(
-      { shippingAddress: user.address ?? "" },
-      {
-        onSuccess: () => navigate({ to: "/orders" }),
+    const checkoutAttemptId = crypto.randomUUID();
+
+    checkoutMutation.mutate({
+      createOrderDto: {
+        shippingAddress: user.address ?? "",
       },
-    );
+      checkoutAttemptId,
+    });
   };
 
   if (isLoadingUser || isLoadingCart) {

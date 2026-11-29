@@ -2,7 +2,7 @@ import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 import { Request } from 'express';
 import { JwtPayload } from '../../../../src/auth/types/auth.types';
 
-export const User = createParamDecorator(
+export const CurrentUser = createParamDecorator(
   (data: keyof JwtPayload | null, ctx: ExecutionContext) => {
     const req = ctx
       .switchToHttp()

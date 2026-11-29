@@ -115,6 +115,9 @@ export const orders = pgTable(
     }).notNull(),
     status: orderStatusEnum('status').notNull().default('PENDING'),
     shippingAddress: text('shipping_address').notNull(),
+    stripeSessionId: varchar('stripe_session_id', { length: 255 })
+      .notNull()
+      .unique(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at')
       .defaultNow()

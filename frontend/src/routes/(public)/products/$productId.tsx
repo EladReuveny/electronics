@@ -127,6 +127,7 @@ function ProductDetailsPage() {
       quantity?: number;
     }) => cartsApi.addProductToCart(productId, { quantity }),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: wishlistsKeys.all });
       queryClient.invalidateQueries({ queryKey: cartsKeys.all });
       queryClient.invalidateQueries({ queryKey: productsKeys.all });
     },

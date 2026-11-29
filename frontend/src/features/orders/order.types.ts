@@ -15,7 +15,6 @@ export type Order = {
 export type Status = "PENDING" | "PACKAGING" | "DELIVERED" | "CANCELED";
 
 export type CreateOrderDto = Pick<Order, "shippingAddress">;
-
 export type UpdateOrderDto = Partial<CreateOrderDto> & {
   status?: Status;
 };

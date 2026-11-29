@@ -16,6 +16,7 @@ import { OrdersModule } from './orders/orders.module';
 import { ProductsModule } from './products/products.module';
 import { UsersModule } from './users/users.module';
 import { WishlistsModule } from './wishlists/wishlists.module';
+import { PaymentsModule } from '@app/infrastructure/payments/payments.module';
 
 @Module({
   imports: [
@@ -58,6 +59,7 @@ import { WishlistsModule } from './wishlists/wishlists.module';
     UsersModule,
     AuthModule,
     NotificationsModule,
+    PaymentsModule,
     ProductsModule,
     OrdersModule,
     WishlistsModule,

@@ -1,5 +1,5 @@
+import { CurrentUser } from '@app/common/decorators/current-user.decorator';
 import { Roles } from '@app/common/decorators/roles.decorator';
-import { User } from '@app/common/decorators/user.decorator';
 import { JwtGuard } from '@app/common/guards/jwt.guard';
 import { RolesGuard } from '@app/common/guards/roles.guard';
 import {
@@ -45,7 +45,7 @@ export class WishlistsController {
   @Post('products/:productId')
   @UseGuards(JwtGuard)
   addProductToWishlist(
-    @User('sub') userId: string,
+    @CurrentUser('sub') userId: string,
     @Param('productId') productId: string,
   ) {
     return this.wishlistsService.addProductToWishlist(userId, productId);
@@ -54,7 +54,7 @@ export class WishlistsController {
   @Delete('products/:productId')
   @UseGuards(JwtGuard)
   removeProductFromWishlist(
-    @User('sub') userId: string,
+    @CurrentUser('sub') userId: string,
     @Param('productId') productId: string,
   ) {
     return this.wishlistsService.removeProductFromWishlist(userId, productId);
@@ -62,7 +62,7 @@ export class WishlistsController {
 
   @Put('clear')
   @UseGuards(JwtGuard)
-  clearWishlist(@User('sub') userId: string) {
+  clearWishlist(@CurrentUser('sub') userId: string) {
     return this.wishlistsService.clearWishlist(userId);
   }
 }

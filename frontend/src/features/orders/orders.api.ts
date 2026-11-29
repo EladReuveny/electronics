@@ -5,8 +5,19 @@ import type { CreateOrderDto, Order, UpdateOrderDto } from "./order.types";
 const RESOURCE_PREFIX = "orders";
 
 export const ordersApi = {
-  checkout: async (createOrderDto: CreateOrderDto): Promise<Order> => {
-    const { data } = await api.post(`${RESOURCE_PREFIX}`, createOrderDto);
+  checkout: async (
+    createOrderDto: CreateOrderDto,
+    checkoutAttemptId: string,
+  ): Promise<{ url?: string }> => {
+    const { data } = await api.post(
+      `${RESOURCE_PREFIX}/checkout`,
+      createOrderDto,
+      {
+        headers: {
+          "idempotency-key": checkoutAttemptId,
+        },
+      },
+    );
     return data;
   },
   findAll: async (): Promise<Order[]> => {

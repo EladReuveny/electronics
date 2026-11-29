@@ -1,5 +1,7 @@
-import { User } from '@app/common/decorators/user.decorator';
+import { CurrentUser } from '@app/common/decorators/current-user.decorator';
+import { Roles } from '@app/common/decorators/roles.decorator';
 import { JwtGuard } from '@app/common/guards/jwt.guard';
+import { RolesGuard } from '@app/common/guards/roles.guard';
 import {
   Body,
   Controller,
@@ -14,8 +16,6 @@ import {
 import { AddProductToCartDto } from './add-product-to-cart.dto';
 import { CartsService } from './carts.service';
 import { UpdateCartDto } from './dto/update-cart.dto';
-import { Roles } from '@app/common/decorators/roles.decorator';
-import { RolesGuard } from '@app/common/guards/roles.guard';
 
 @Controller('carts')
 export class CartsController {
@@ -46,7 +46,7 @@ export class CartsController {
   @Post('products/:productId')
   @UseGuards(JwtGuard)
   addProductToCart(
-    @User('sub') userId: string,
+    @CurrentUser('sub') userId: string,
     @Param('productId') productId: string,
     @Body() addProductToCartDto: AddProductToCartDto,
   ) {
@@ -60,7 +60,7 @@ export class CartsController {
   @Delete('products/:productId')
   @UseGuards(JwtGuard)
   removeProductFromCart(
-    @User('sub') userId: string,
+    @CurrentUser('sub') userId: string,
     @Param('productId') productId: string,
   ) {
     return this.cartsService.removeProductFromCart(userId, productId);
@@ -68,7 +68,7 @@ export class CartsController {
 
   @Put('clear')
   @UseGuards(JwtGuard)
-  clearCart(@User('sub') userId: string) {
+  clearCart(@CurrentUser('sub') userId: string) {
     return this.cartsService.clearCart(userId);
   }
 }

@@ -1,5 +1,5 @@
+import { CurrentUser } from '@app/common/decorators/current-user.decorator';
 import { Roles } from '@app/common/decorators/roles.decorator';
-import { User } from '@app/common/decorators/user.decorator';
 import { JwtGuard } from '@app/common/guards/jwt.guard';
 import { RolesGuard } from '@app/common/guards/roles.guard';
 import {
@@ -7,6 +7,7 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
   Param,
   Patch,
   Post,
@@ -20,13 +21,18 @@ import { OrdersService } from './orders.service';
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
-  @Post()
+  @Post('checkout')
   @UseGuards(JwtGuard)
   checkout(
-    @User('sub') userId: string,
+    @CurrentUser('sub') userId: string,
+    @Headers('idempotency-key') checkoutAttemptId: string,
     @Body() createOrderDto: CreateOrderDto,
   ) {
-    return this.ordersService.checkout(userId, createOrderDto);
+    return this.ordersService.checkout(
+      userId,
+      createOrderDto,
+      checkoutAttemptId,
+    );
   }
 
   @Get()
@@ -72,7 +78,10 @@ export class OrdersController {
 
   @Patch(':orderId/cancel')
   @UseGuards(JwtGuard)
-  cancelOrder(@User('sub') userId: string, @Param('orderId') orderId: string) {
+  cancelOrder(
+    @CurrentUser('sub') userId: string,
+    @Param('orderId') orderId: string,
+  ) {
     return this.ordersService.cancelOrder(userId, orderId);
   }
 }
