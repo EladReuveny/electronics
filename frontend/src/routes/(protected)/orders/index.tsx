@@ -23,6 +23,7 @@ import { useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import LoadingSpinner from "../../../components/LoadingSpinner";
 import NoResultsFound from "../../../components/NoResultsFound";
+import OrderItemCard from "../../../components/OrderItemCard";
 import PageTitle from "../../../components/PageTitle";
 import type { Order, Status } from "../../../features/orders/order.types";
 import { ordersApi } from "../../../features/orders/orders.api";
@@ -84,25 +85,19 @@ const findMeQuery = queryOptions({
 export const Route = createFileRoute("/(protected)/orders/")({
   component: OrdersPage,
   loader: ({ context }) => {
-    context.queryClient.ensureQueryData(findMeQuery);
+    void context.queryClient.ensureQueryData(findMeQuery);
   },
 });
 
 function OrdersPage() {
   const viewAllOrdersDialog = useRef<HTMLDialogElement | null>(null);
   const viewOrderDetailsDialog = useRef<HTMLDialogElement | null>(null);
-  const [activeOrderStatus, setActiveOrderStatus] = useState<Status | "ALL">(
-    "ALL",
-  );
+  const [activeOrderStatus, setActiveOrderStatus] = useState<Status | "ALL">("ALL");
   const [activeOrder, setActiveOrder] = useState<Order | null>(null);
 
   const queryClient = useQueryClient();
 
-  const {
-    data: user,
-    isLoading: isUserLoading,
-    error: userError,
-  } = useSuspenseQuery(findMeQuery);
+  const { data: user, isLoading: isUserLoading, error: userError } = useSuspenseQuery(findMeQuery);
 
   const {
     data: orders,
@@ -127,8 +122,8 @@ function OrdersPage() {
   const cancelOrderMutation = useMutation({
     mutationFn: (orderId: string) => ordersApi.cancelOrder(orderId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ordersKeys.all });
-      queryClient.invalidateQueries({ queryKey: productsKeys.all });
+      void queryClient.invalidateQueries({ queryKey: ordersKeys.all });
+      void queryClient.invalidateQueries({ queryKey: productsKeys.all });
     },
     onError: (err) => handleError(err),
   });
@@ -202,8 +197,7 @@ function OrdersPage() {
       </div>
 
       <p className="text-(--text-clr-muted) mt-3">
-        {filteredOrders?.length ?? 0}{" "}
-        {filteredOrders?.length === 1 ? "order" : "orders"} found
+        {filteredOrders?.length ?? 0} {filteredOrders?.length === 1 ? "order" : "orders"} found
       </p>
 
       <div className="space-y-4 mt-3">
@@ -213,21 +207,20 @@ function OrdersPage() {
             const StatusIcon = statusInfo?.Icon;
 
             return (
-              <div
+              <Link
+                to="/orders/$orderId"
+                params={{ orderId: order.id }}
                 key={order.id}
                 className="group flex items-center justify-between gap-4 p-5 border-2 border-(--primary-clr)/30 rounded-xl bg-(--primary-clr)/10 shadow-sm hover:bg-(--primary-clr)/20 hover:shadow-md"
+                title="View order details"
               >
                 <div className="flex items-center gap-4">
-                  <div
-                    className={`p-3 rounded-lg ${statusInfo?.bgColor} ${statusInfo?.color}`}
-                  >
+                  <div className={`p-3 rounded-lg ${statusInfo?.bgColor} ${statusInfo?.color}`}>
                     {StatusIcon && <StatusIcon className="size-6" />}
                   </div>
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-(--text-clr-muted)">
-                        #{i + 1}
-                      </span>
+                      <span className="text-xs text-(--text-clr-muted)">#{i + 1}</span>
                       <h3 className="font-bold text-lg">Order #{order.id}</h3>
                     </div>
                     <div className="flex flex-wrap items-center gap-2.5 text-sm text-(--text-clr-muted)">
@@ -244,8 +237,7 @@ function OrdersPage() {
 
                       <span className="flex items-center gap-1.5">
                         <ShoppingBag className="size-4" />
-                        {order.items.length}{" "}
-                        {order.items.length === 1 ? "item" : "items"}
+                        {order.items.length} {order.items.length === 1 ? "item" : "items"}
                       </span>
                     </div>
                   </div>
@@ -253,9 +245,7 @@ function OrdersPage() {
 
                 <div className="flex items-center gap-5">
                   <div className="space-y-1">
-                    <p className="text-sm text-(--text-clr-muted)">
-                      Total Cost
-                    </p>
+                    <p className="text-sm text-(--text-clr-muted)">Total Cost</p>
                     <p className="text-2xl font-bold text-(--secondary-clr)">
                       ${order.totalCost.toFixed(2)}
                     </p>
@@ -263,16 +253,18 @@ function OrdersPage() {
                   <button
                     type="button"
                     className="outline-none cursor-pointer p-3 bg-(--primary-clr) rounded-lg hover:brightness-90 active:scale-[97%]"
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.preventDefault();
+
                       setActiveOrder(order);
                       viewOrderDetailsDialog.current?.showModal();
                     }}
-                    title="View order details"
+                    title="View order details (dialog)"
                   >
                     <Eye className="size-6" />
                   </button>
                 </div>
-              </div>
+              </Link>
             );
           })
         ) : (
@@ -292,8 +284,7 @@ function OrdersPage() {
         ref={viewAllOrdersDialog}
         className="bg-(--bg-clr) text-(--text-clr) fixed top-1/2 left-1/2 -translate-1/2 p-0 rounded-2xl w-3/4 backdrop:backdrop-blur-md shadow-2xl border-2 border-(--primary-clr)/30"
         onClick={(e) => {
-          if (e.target === viewAllOrdersDialog.current)
-            viewAllOrdersDialog.current?.close();
+          if (e.target === viewAllOrdersDialog.current) viewAllOrdersDialog.current?.close();
         }}
       >
         <div className="flex items-center justify-between p-6 border-b border-(--primary-clr)/30">
@@ -321,8 +312,7 @@ function OrdersPage() {
         ref={viewOrderDetailsDialog}
         className="bg-(--bg-clr) text-(--text-clr) fixed top-1/2 left-1/2 -translate-1/2 rounded-2xl w-3/4 backdrop:backdrop-blur-md shadow-2xl border-2 border-(--primary-clr)/30"
         onClick={(e) => {
-          if (e.target === viewOrderDetailsDialog.current)
-            viewOrderDetailsDialog.current?.close();
+          if (e.target === viewOrderDetailsDialog.current) viewOrderDetailsDialog.current?.close();
         }}
       >
         {activeOrder && (
@@ -335,9 +325,7 @@ function OrdersPage() {
 
                 <div>
                   <h3 className="text-2xl font-bold">Order Details</h3>
-                  <p className="text-(--text-clr-muted) text-sm">
-                    Order #{activeOrder.id}
-                  </p>
+                  <p className="text-(--text-clr-muted) text-sm">Order #{activeOrder.id}</p>
                 </div>
               </div>
               <button
@@ -372,16 +360,13 @@ function OrdersPage() {
                       Placed On
                     </span>
                     <span className="font-bold">
-                      {new Date(activeOrder.createdAt).toLocaleDateString(
-                        "en-US",
-                        {
-                          day: "numeric",
-                          month: "long",
-                          year: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        },
-                      )}
+                      {new Date(activeOrder.createdAt).toLocaleDateString("en-US", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </span>
                   </div>
                 </div>
@@ -421,51 +406,13 @@ function OrdersPage() {
                     Order Items
                   </h4>
                   <span className="text-(--text-clr-muted)">
-                    {activeOrder.items.length}{" "}
-                    {activeOrder.items.length === 1 ? "item" : "items"}
+                    {activeOrder.items.length} {activeOrder.items.length === 1 ? "item" : "items"}
                   </span>
                 </div>
 
                 <div className="space-y-3 overflow-y-auto mt-4">
                   {activeOrder.items.map((item, i) => (
-                    <Link
-                      key={`order-${activeOrder.id}-item-${i}`}
-                      to="/products/$productId"
-                      params={{ productId: item.product.id }}
-                      className="flex justify-between items-center p-3 border-2 border-(--primary-clr)/30 rounded-xl bg-(--primary-clr)/5 shadow-md hover:bg-(--primary-clr)/15"
-                      title={`View details for ${item.product.name}`}
-                    >
-                      <div className="flex items-center gap-4">
-                        <img
-                          src={item.product.imageUrl}
-                          alt={item.product.name}
-                          className="w-14 h-14 object-cover rounded-lg border border-(--primary-clr)/30"
-                        />
-                        <div className="space-y-1">
-                          <h4 className="font-semibold text-(--secondary-clr)">
-                            {item.product.name}
-                          </h4>
-                          <div className="flex items-center gap-3 text-sm text-(--text-clr-muted)">
-                            <span>
-                              Quantity:{" "}
-                              <span className="font-bold text-(--text-clr)">
-                                {item.quantity}
-                              </span>
-                            </span>
-
-                            <span className="size-1 bg-(--text-clr-muted) rounded-full" />
-
-                            <span className="font-bold text-(--text-clr)">
-                              ${item.product.price.toFixed(2)}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <p className="font-semibold text-lg">
-                        ${(item.product.price * item.quantity).toFixed(2)}
-                      </p>
-                    </Link>
+                    <OrderItemCard key={`order-${activeOrder.id}-item-${i}`} item={item} />
                   ))}
                 </div>
               </div>
@@ -489,9 +436,7 @@ function OrdersPage() {
                   disabled={cancelOrderMutation.isPending}
                 >
                   <XCircle className="size-5" />
-                  {cancelOrderMutation.isPending
-                    ? "Cancelling..."
-                    : "Cancel Order"}
+                  {cancelOrderMutation.isPending ? "Cancelling..." : "Cancel Order"}
                 </button>
               )}
             </div>

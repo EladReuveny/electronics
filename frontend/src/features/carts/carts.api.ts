@@ -12,14 +12,8 @@ export const cartsApi = {
     const { data } = await api.get(`${RESOURCE_PREFIX}/${cartId}`);
     return data;
   },
-  update: async (
-    cartId: string,
-    updateCartDto: UpdateCartDto,
-  ): Promise<Cart> => {
-    const { data } = await api.patch(
-      `${RESOURCE_PREFIX}/${cartId}`,
-      updateCartDto,
-    );
+  update: async (cartId: string, updateCartDto: UpdateCartDto): Promise<Cart> => {
+    const { data } = await api.patch(`${RESOURCE_PREFIX}/${cartId}`, updateCartDto);
     return data;
   },
   addProductToCart: async (
@@ -33,9 +27,7 @@ export const cartsApi = {
     return data;
   },
   removeProductFromCart: async (productId: string): Promise<Cart> => {
-    const { data } = await api.delete(
-      `${RESOURCE_PREFIX}/products/${productId}`,
-    );
+    const { data } = await api.delete(`${RESOURCE_PREFIX}/products/${productId}`);
     return data;
   },
   clearCart: async (): Promise<Partial<Cart>> => {

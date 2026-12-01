@@ -18,9 +18,7 @@ const NoResultsFound = ({
       </div>
       <div className="space-y-1">
         <h3 className="text-2xl font-bold">{title}</h3>
-        <p className="text-(--text-clr-muted) max-w-md mx-auto">
-          {description}
-        </p>
+        <p className="text-(--text-clr-muted) max-w-md mx-auto">{description}</p>
       </div>
     </div>
   );

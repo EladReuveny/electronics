@@ -23,10 +23,7 @@ export const productsApi = {
     return data;
   },
   update: async (productId: string, formData: FormData): Promise<Product> => {
-    const { data } = await api.patch(
-      `${RESOURCE_PREFIX}/${productId}`,
-      formData,
-    );
+    const { data } = await api.patch(`${RESOURCE_PREFIX}/${productId}`, formData);
     return data;
   },
   remove: async (productId: string): Promise<void> => {

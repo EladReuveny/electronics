@@ -68,9 +68,7 @@ const FormField = ({
       </div>
       {field.state.meta.isTouched && field.state.meta.errors.length > 0 && (
         <em className="text-xs text-red-500 font-medium ml-1">
-          {field.state.meta.errors
-            .map((error) => getFieldErrorMessage(error))
-            .join(", ")}
+          {field.state.meta.errors.map((error) => getFieldErrorMessage(error)).join(", ")}
         </em>
       )}
     </div>

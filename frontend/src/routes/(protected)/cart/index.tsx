@@ -27,18 +27,14 @@ const findMeQuery = queryOptions({
 export const Route = createFileRoute("/(protected)/cart/")({
   component: CartPage,
   loader: ({ context }) => {
-    context.queryClient.ensureQueryData(findMeQuery);
+    void context.queryClient.ensureQueryData(findMeQuery);
   },
 });
 
 function CartPage() {
   const queryClient = useQueryClient();
 
-  const {
-    data: user,
-    isLoading: isLoadingUser,
-    error: userError,
-  } = useSuspenseQuery(findMeQuery);
+  const { data: user, isLoading: isLoadingUser, error: userError } = useSuspenseQuery(findMeQuery);
 
   const {
     data: cart,
@@ -51,11 +47,10 @@ function CartPage() {
   });
 
   const removeProductFromCartMutation = useMutation({
-    mutationFn: (productId: string) =>
-      cartsApi.removeProductFromCart(productId),
+    mutationFn: (productId: string) => cartsApi.removeProductFromCart(productId),
     onSuccess: (_, productId) => {
-      queryClient.invalidateQueries({ queryKey: cartsKeys.all });
-      queryClient.invalidateQueries({
+      void queryClient.invalidateQueries({ queryKey: cartsKeys.all });
+      void queryClient.invalidateQueries({
         queryKey: productsKeys.detail(productId),
       });
     },
@@ -129,9 +124,7 @@ function CartPage() {
                 className="flex justify-between items-center p-4 border-2 border-(--primary-clr)/30 rounded-lg bg-(--primary-clr)/10 shadow-md hover:bg-(--primary-clr)/20 "
               >
                 <div className="flex items-center gap-4">
-                  <span className="text-xs text-(--text-clr-muted)">
-                    #{i + 1}
-                  </span>
+                  <span className="text-xs text-(--text-clr-muted)">#{i + 1}</span>
                   <img
                     src={item.product.imageUrl}
                     alt={item.product.name}
@@ -145,9 +138,7 @@ function CartPage() {
                     <div className="flex items-center gap-3 text-sm text-(--text-clr-muted)">
                       <span>
                         Quantity:{" "}
-                        <span className="font-medium text-(--text-clr)">
-                          {item.quantity}
-                        </span>
+                        <span className="font-medium text-(--text-clr)">{item.quantity}</span>
                       </span>
 
                       <span className="size-1 bg-(--text-clr-muted) rounded-full" />

@@ -37,8 +37,7 @@ function RegisterPage() {
   const navigate = useNavigate();
 
   const registerUserMutation = useMutation({
-    mutationFn: (createUserDto: CreateUserDto) =>
-      authApi.register(createUserDto),
+    mutationFn: (createUserDto: CreateUserDto) => authApi.register(createUserDto),
 
     onError: (err) => handleError(err),
   });
@@ -66,7 +65,7 @@ function RegisterPage() {
         {
           onSuccess: (data) => {
             login(data);
-            navigate({ to: "/profile" });
+            void navigate({ to: "/profile" });
             toast.success("Account created successfully.");
           },
         },
@@ -87,19 +86,12 @@ function RegisterPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            registerForm.handleSubmit();
+            void registerForm.handleSubmit();
           }}
           className="space-y-6"
         >
           <registerForm.Field name="email">
-            {(field) => (
-              <FormField
-                field={field}
-                label="Email Address"
-                type="email"
-                required
-              />
-            )}
+            {(field) => <FormField field={field} label="Email Address" type="email" required />}
           </registerForm.Field>
 
           <registerForm.Field name="password">
@@ -129,14 +121,10 @@ function RegisterPage() {
           </registerForm.Field>
 
           <registerForm.Field name="phone">
-            {(field) => (
-              <FormField field={field} label="Phone Number" type="tel" />
-            )}
+            {(field) => <FormField field={field} label="Phone Number" type="tel" />}
           </registerForm.Field>
 
-          <registerForm.Subscribe
-            selector={(state) => [state.canSubmit, state.isSubmitting]}
-          >
+          <registerForm.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
             {([canSubmit, isSubmitting]) => (
               <button
                 type="submit"
@@ -151,10 +139,7 @@ function RegisterPage() {
 
           <div className="mt-4 text-sm">
             Already have an account?{" "}
-            <Link
-              to="/login"
-              className="text-(--secondary-clr) font-bold hover:underline"
-            >
+            <Link to="/login" className="text-(--secondary-clr) font-bold hover:underline">
               Sign in
             </Link>
           </div>

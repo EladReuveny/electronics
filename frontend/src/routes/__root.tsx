@@ -1,9 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import {
-  ErrorComponent,
-  Outlet,
-  createRootRouteWithContext,
-} from "@tanstack/react-router";
+import { ErrorComponent, Outlet, createRootRouteWithContext } from "@tanstack/react-router";
 import * as React from "react";
 import NotFoundPage from "../components/NotFoundPage";
 import { useTheme } from "../lib/hooks/useTheme.hook";

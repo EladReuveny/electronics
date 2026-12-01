@@ -43,15 +43,13 @@ export const Route = createFileRoute("/(public)/(auth)/reset-password")({
 
 function ResetPasswordPage() {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] =
-    useState(false);
+  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false);
 
   const { token } = Route.useSearch();
   const navigate = useNavigate();
 
   const resetPasswordMutation = useMutation({
-    mutationFn: (resetPasswordDto: ResetPasswordDto) =>
-      authApi.resetPassword(resetPasswordDto),
+    mutationFn: (resetPasswordDto: ResetPasswordDto) => authApi.resetPassword(resetPasswordDto),
     onError: (err) => handleError(err),
   });
 
@@ -75,7 +73,7 @@ function ResetPasswordPage() {
           onSuccess: () => {
             toast.success("Password reset successfully.");
             resetPasswordForm.reset();
-            navigate({ to: "/login" });
+            void navigate({ to: "/login" });
           },
         },
       );
@@ -95,7 +93,7 @@ function ResetPasswordPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            resetPasswordForm.handleSubmit();
+            void resetPasswordForm.handleSubmit();
           }}
           className="space-y-6"
         >
@@ -143,9 +141,7 @@ function ResetPasswordPage() {
             )}
           </resetPasswordForm.Field>
 
-          <resetPasswordForm.Subscribe
-            selector={(state) => [state.canSubmit, state.isSubmitting]}
-          >
+          <resetPasswordForm.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
             {([canSubmit, isSubmitting]) => (
               <button
                 type="submit"
@@ -159,10 +155,7 @@ function ResetPasswordPage() {
           </resetPasswordForm.Subscribe>
 
           <div className="mt-4 text-center text-sm">
-            <Link
-              to="/login"
-              className="text-(--secondary-clr) font-bold hover:underline"
-            >
+            <Link to="/login" className="text-(--secondary-clr) font-bold hover:underline">
               Back to Sign In
             </Link>
           </div>

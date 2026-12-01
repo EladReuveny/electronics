@@ -1,15 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import {
-  Edit,
-  FileText,
-  Heart,
-  Save,
-  ShoppingCart,
-  Trash,
-  X,
-} from "lucide-react";
+import { Edit, FileText, Heart, Save, ShoppingCart, Trash, X } from "lucide-react";
 import { useRef } from "react";
 import { toast } from "react-toastify";
 import { z } from "zod";
@@ -105,45 +97,33 @@ function ProductDetailsPage() {
   const addProductToWishlistMutation = useMutation({
     mutationFn: ({ productId }: { productId: string }) =>
       wishlistsApi.addProductToWishlist(productId),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: wishlistsKeys.all }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: wishlistsKeys.all }),
     onError: (err) => handleError(err),
   });
 
   const removeProductFromWishlistMutation = useMutation({
     mutationFn: ({ productId }: { productId: string }) =>
       wishlistsApi.removeProductFromWishlist(productId),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: wishlistsKeys.all }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: wishlistsKeys.all }),
     onError: (err) => handleError(err),
   });
 
   const addProductToCartMutation = useMutation({
-    mutationFn: ({
-      productId,
-      quantity,
-    }: {
-      productId: string;
-      quantity?: number;
-    }) => cartsApi.addProductToCart(productId, { quantity }),
+    mutationFn: ({ productId, quantity }: { productId: string; quantity?: number }) =>
+      cartsApi.addProductToCart(productId, { quantity }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: wishlistsKeys.all });
-      queryClient.invalidateQueries({ queryKey: cartsKeys.all });
-      queryClient.invalidateQueries({ queryKey: productsKeys.all });
+      void queryClient.invalidateQueries({ queryKey: wishlistsKeys.all });
+      void queryClient.invalidateQueries({ queryKey: cartsKeys.all });
+      void queryClient.invalidateQueries({ queryKey: productsKeys.all });
     },
     onError: (err) => handleError(err),
   });
 
   const updateProductMutation = useMutation({
-    mutationFn: ({
-      productId,
-      formData,
-    }: {
-      productId: string;
-      formData: FormData;
-    }) => productsApi.update(productId, formData),
+    mutationFn: ({ productId, formData }: { productId: string; formData: FormData }) =>
+      productsApi.update(productId, formData),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: productsKeys.all });
+      void queryClient.invalidateQueries({ queryKey: productsKeys.all });
     },
     onError: (err) => {
       editProductDialog.current?.close();
@@ -152,10 +132,9 @@ function ProductDetailsPage() {
   });
 
   const removeProductMutation = useMutation({
-    mutationFn: ({ productId }: { productId: string }) =>
-      productsApi.remove(productId),
+    mutationFn: ({ productId }: { productId: string }) => productsApi.remove(productId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: productsKeys.all });
+      void queryClient.invalidateQueries({ queryKey: productsKeys.all });
     },
     onError: (err) => handleError(err),
   });
@@ -163,7 +142,7 @@ function ProductDetailsPage() {
   const handleToggleProductInWishlist = (productId: string) => {
     if (!user) {
       toast.info("You need to be logged in to manage your wishlist");
-      navigate({ to: "/login" });
+      void navigate({ to: "/login" });
       return;
     }
 
@@ -237,14 +216,12 @@ function ProductDetailsPage() {
     },
   });
 
-  const handleAddProductToCartSubmit = (
-    e: React.SubmitEvent<HTMLFormElement>,
-  ) => {
+  const handleAddProductToCartSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!user) {
       toast.info("You need to be logged in to add products to cart");
-      navigate({ to: "/login" });
+      void navigate({ to: "/login" });
       return;
     }
 
@@ -283,7 +260,7 @@ function ProductDetailsPage() {
       { productId },
       {
         onSuccess: () => {
-          navigate({ to: "/products" });
+          void navigate({ to: "/products" });
           toast.success("Product deleted successfully");
         },
       },
@@ -365,10 +342,7 @@ function ProductDetailsPage() {
               <span className="bg-(--secondary-clr)/15 text-(--secondary-clr) font-bold py-2 px-4 rounded-md w-fit">
                 {product?.category
                   .split("_")
-                  .map(
-                    (word) =>
-                      word[0].toUpperCase() + word.slice(1).toLowerCase(),
-                  )
+                  .map((word) => word[0].toUpperCase() + word.slice(1).toLowerCase())
                   .join(" ")}
               </span>
               <div className="flex items-center gap-4">
@@ -384,9 +358,7 @@ function ProductDetailsPage() {
               </div>
             </div>
 
-            <p className="mt-4 text-lg text-(--text-clr-muted)">
-              {product?.description}
-            </p>
+            <p className="mt-4 text-lg text-(--text-clr-muted)">{product?.description}</p>
           </div>
 
           <div className="pt-6 border-t border-(--primary-clr)/35">
@@ -419,8 +391,7 @@ function ProductDetailsPage() {
         ref={editProductDialog}
         className="bg-(--bg-clr) text-(--text-clr) fixed top-1/2 left-1/2 -translate-1/2 p-8 rounded-xl w-[min(90vw,760px)] max-w-full backdrop:backdrop-blur-md shadow-2xl border-2 border-(--primary-clr)/30 overflow-x-hidden"
         onClick={(e) => {
-          if (e.target === editProductDialog.current)
-            editProductDialog.current?.close();
+          if (e.target === editProductDialog.current) editProductDialog.current?.close();
         }}
       >
         <button
@@ -431,9 +402,7 @@ function ProductDetailsPage() {
           <X className="size-5" />
         </button>
 
-        <h2 className="font-bold text-3xl text-center text-(--secondary-clr)">
-          Edit Product
-        </h2>
+        <h2 className="font-bold text-3xl text-center text-(--secondary-clr)">Edit Product</h2>
 
         <fieldset className="border-2 border-(--primary-clr)/30 rounded-xl p-6 mt-8">
           <legend className="px-4 text-lg font-bold text-(--primary-clr) flex items-center gap-2">
@@ -444,14 +413,12 @@ function ProductDetailsPage() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              editProductForm.handleSubmit();
+              void editProductForm.handleSubmit();
             }}
           >
             <div className="space-y-6">
               <editProductForm.Field name="name">
-                {(field) => (
-                  <FormField field={field} label="Product Name" required />
-                )}
+                {(field) => <FormField field={field} label="Product Name" required />}
               </editProductForm.Field>
 
               <editProductForm.Field name="description">
@@ -507,15 +474,12 @@ function ProductDetailsPage() {
 
               <editProductForm.Field name="imageUrl">
                 {(field) => {
-                  const selectedFile =
-                    editProductForm.state.values.productImage ?? undefined;
+                  const selectedFile = editProductForm.state.values.productImage ?? undefined;
                   const errorMessage =
                     field.state.meta.errors.length > 0
                       ? field.state.meta.errors
                           .map((error) =>
-                            typeof error === "object" &&
-                            error &&
-                            "message" in error
+                            typeof error === "object" && error && "message" in error
                               ? String((error as { message?: unknown }).message)
                               : String(error),
                           )
@@ -592,10 +556,7 @@ function ProductDetailsPage() {
                                 return;
                               }
 
-                              editProductForm.setFieldValue(
-                                "productImage",
-                                file,
-                              );
+                              editProductForm.setFieldValue("productImage", file);
                               editProductForm.setFieldValue("imageUrl", "");
                               field.handleChange("");
                               e.target.value = "";
@@ -720,22 +681,17 @@ function ProductDetailsPage() {
                         </option>
                       ))}
                     </select>
-                    {field.state.meta.isTouched &&
-                      field.state.meta.errors.length > 0 && (
-                        <em className="text-xs text-red-500 font-medium ml-1">
-                          {field.state.meta.errors
-                            .map((error) =>
-                              typeof error === "object" &&
-                              error &&
-                              "message" in error
-                                ? String(
-                                    (error as { message?: unknown }).message,
-                                  )
-                                : String(error),
-                            )
-                            .join(", ")}
-                        </em>
-                      )}
+                    {field.state.meta.isTouched && field.state.meta.errors.length > 0 && (
+                      <em className="text-xs text-red-500 font-medium ml-1">
+                        {field.state.meta.errors
+                          .map((error) =>
+                            typeof error === "object" && error && "message" in error
+                              ? String((error as { message?: unknown }).message)
+                              : String(error),
+                          )
+                          .join(", ")}
+                      </em>
+                    )}
                   </div>
                 )}
               </editProductForm.Field>

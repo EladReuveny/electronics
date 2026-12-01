@@ -20,8 +20,7 @@ export const Route = createFileRoute("/(public)/(auth)/forgot-password")({
 
 function ForgotPasswordPage() {
   const forgotPasswordMutation = useMutation({
-    mutationFn: (forgotPasswordDto: ForgotPasswordDto) =>
-      authApi.forgotPassword(forgotPasswordDto),
+    mutationFn: (forgotPasswordDto: ForgotPasswordDto) => authApi.forgotPassword(forgotPasswordDto),
     onError: (err) => handleError(err),
   });
 
@@ -56,24 +55,15 @@ function ForgotPasswordPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            forgotPasswordForm.handleSubmit();
+            void forgotPasswordForm.handleSubmit();
           }}
           className="space-y-6"
         >
           <forgotPasswordForm.Field name="email">
-            {(field) => (
-              <FormField
-                field={field}
-                label="Email Address"
-                type="email"
-                required
-              />
-            )}
+            {(field) => <FormField field={field} label="Email Address" type="email" required />}
           </forgotPasswordForm.Field>
 
-          <forgotPasswordForm.Subscribe
-            selector={(state) => [state.canSubmit, state.isSubmitting]}
-          >
+          <forgotPasswordForm.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
             {([canSubmit, isSubmitting]) => (
               <button
                 type="submit"
@@ -87,10 +77,7 @@ function ForgotPasswordPage() {
           </forgotPasswordForm.Subscribe>
 
           <div className="mt-4 text-center">
-            <Link
-              to="/login"
-              className="text-(--secondary-clr) font-bold hover:underline text-sm"
-            >
+            <Link to="/login" className="text-(--secondary-clr) font-bold hover:underline text-sm">
               Back to Sign In
             </Link>
           </div>

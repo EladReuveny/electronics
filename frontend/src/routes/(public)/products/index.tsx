@@ -1,10 +1,6 @@
 import { useForm } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  createFileRoute,
-  lazyRouteComponent,
-  useNavigate,
-} from "@tanstack/react-router";
+import { createFileRoute, lazyRouteComponent, useNavigate } from "@tanstack/react-router";
 import { FileText, Plus, RotateCcw, Save, Trash, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
@@ -14,10 +10,7 @@ import NoResultsFound from "../../../components/NoResultsFound";
 import PageTitle from "../../../components/PageTitle";
 import ProductCard from "../../../components/ProductCard";
 import ProductCardSkeleton from "../../../components/ProductCardSkeleton";
-import type {
-  Category,
-  ProductQueryDto,
-} from "../../../features/products/product.types";
+import type { Category, ProductQueryDto } from "../../../features/products/product.types";
 import { productsApi } from "../../../features/products/products.api";
 import { productsKeys } from "../../../features/products/products.keys";
 import { usersApi } from "../../../features/users/users.api";
@@ -28,22 +21,13 @@ import { handleError } from "../../../lib/utils/utils";
 
 const productSearchSchema = z.object({
   q: z.string().optional().catch(""),
-  category: z
-    .enum(["SMART_PHONE", "TABLET", "LAPTOP", "TV", ""])
-    .optional()
-    .catch(""),
+  category: z.enum(["SMART_PHONE", "TABLET", "LAPTOP", "TV", ""]).optional().catch(""),
   minPrice: z.coerce.number().min(0).optional().catch(undefined),
   maxPrice: z.coerce.number().min(0).optional().catch(undefined),
   inStock: z.boolean().optional().catch(undefined),
   showInStock: z.boolean().optional().catch(undefined),
-  sortBy: z
-    .enum(["price-asc", "price-desc", "name-asc", "name-desc", ""])
-    .optional()
-    .catch(""),
-  orderBy: z
-    .enum(["price-asc", "price-desc", "name-asc", "name-desc", ""])
-    .optional()
-    .catch(""),
+  sortBy: z.enum(["price-asc", "price-desc", "name-asc", "name-desc", ""]).optional().catch(""),
+  orderBy: z.enum(["price-asc", "price-desc", "name-asc", "name-desc", ""]).optional().catch(""),
 });
 
 const isValidProductImageSource = (value: string) => {
@@ -53,9 +37,7 @@ const isValidProductImageSource = (value: string) => {
 
   if (/^https?:\/\//i.test(trimmed)) return true;
 
-  return /^data:image\/[a-z0-9.+-]+(?:;[a-z0-9.+-]+=[a-z0-9.+-]+)*(?:;base64)?,/i.test(
-    trimmed,
-  );
+  return /^data:image\/[a-z0-9.+-]+(?:;[a-z0-9.+-]+=[a-z0-9.+-]+)*(?:;base64)?,/i.test(trimmed);
 };
 
 const addProductFormSchema = z
@@ -111,16 +93,8 @@ export const Route = createFileRoute("/(public)/products/")({
 
 function ProductsPage() {
   const user = useAuthStore((state) => state.user);
-  const {
-    q,
-    category,
-    minPrice,
-    maxPrice,
-    inStock,
-    showInStock,
-    sortBy,
-    orderBy,
-  } = Route.useSearch();
+  const { q, category, minPrice, maxPrice, inStock, showInStock, sortBy, orderBy } =
+    Route.useSearch();
   const navigate = useNavigate();
 
   const addProductDialog = useRef<HTMLDialogElement | null>(null);
@@ -143,14 +117,7 @@ function ProductsPage() {
       inStock: effectiveInStock !== undefined ? effectiveInStock : undefined,
       orderBy: effectiveOrderBy || undefined,
     }),
-    [
-      q,
-      effectiveCategory,
-      minPrice,
-      maxPrice,
-      effectiveInStock,
-      effectiveOrderBy,
-    ],
+    [q, effectiveCategory, minPrice, maxPrice, effectiveInStock, effectiveOrderBy],
   );
 
   const {
@@ -178,31 +145,26 @@ function ProductsPage() {
   const addProductToWishlistMutation = useMutation({
     mutationFn: ({ productId }: { productId: string }) =>
       wishlistsApi.addProductToWishlist(productId),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: wishlistsKeys.all }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: wishlistsKeys.all }),
     onError: (err) => handleError(err),
   });
 
   const removeProductFromWishlistMutation = useMutation({
     mutationFn: ({ productId }: { productId: string }) =>
       wishlistsApi.removeProductFromWishlist(productId),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: wishlistsKeys.all }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: wishlistsKeys.all }),
     onError: (err) => handleError(err),
   });
 
   const removeSelectedProductsMutation = useMutation({
-    mutationFn: (productIds: string[]) =>
-      productsApi.removeSelectedProducts(productIds),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: productsKeys.all }),
+    mutationFn: (productIds: string[]) => productsApi.removeSelectedProducts(productIds),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: productsKeys.all }),
     onError: (err) => handleError(err),
   });
 
   const addProductMutation = useMutation({
     mutationFn: (formData: FormData) => productsApi.create(formData),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: productsKeys.all }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: productsKeys.all }),
     onError: (err) => {
       addProductDialog.current?.close();
       handleError(err);
@@ -220,19 +182,13 @@ function ProductsPage() {
   };
 
   const handleRemoveSelectedProducts = () => {
-    if (
-      !confirm(
-        `Are you sure you want to remove ${selectedProductsIds.length} products?`,
-      )
-    ) {
+    if (!confirm(`Are you sure you want to remove ${selectedProductsIds.length} products?`)) {
       return;
     }
 
     removeSelectedProductsMutation.mutate(selectedProductsIds, {
       onSuccess: () => {
-        toast.success(
-          `${selectedProductsIds.length} Products removed successfully.`,
-        );
+        toast.success(`${selectedProductsIds.length} Products removed successfully.`);
       },
     });
     setSelectedProductsIds([]);
@@ -241,7 +197,7 @@ function ProductsPage() {
   const handleToggleProductInWishlist = (productId: string) => {
     if (!user) {
       toast.info("You need to be logged in to manage your wishlist");
-      navigate({ to: "/login" });
+      void navigate({ to: "/login" });
       return;
     }
 
@@ -329,45 +285,29 @@ function ProductsPage() {
   );
 
   const clearAllFilters = () => {
-    navigate({
+    void navigate({
       to: "/products",
       search: {},
     });
   };
 
   const removeFilter = (
-    filterKey:
-      | "q"
-      | "category"
-      | "minPrice"
-      | "maxPrice"
-      | "inStock"
-      | "sortBy",
+    filterKey: "q" | "category" | "minPrice" | "maxPrice" | "inStock" | "sortBy",
   ) => {
-    navigate({
+    void navigate({
       to: "/products",
       search: {
         q: filterKey === "q" ? undefined : q || undefined,
         category:
-          filterKey === "category"
-            ? undefined
-            : (effectiveCategory as Category) || undefined,
+          filterKey === "category" ? undefined : (effectiveCategory as Category) || undefined,
         minPrice: filterKey === "minPrice" ? undefined : minPrice,
         maxPrice: filterKey === "maxPrice" ? undefined : maxPrice,
-        inStock:
-          filterKey === "inStock"
-            ? undefined
-            : effectiveInStock
-              ? true
-              : undefined,
+        inStock: filterKey === "inStock" ? undefined : effectiveInStock ? true : undefined,
         sortBy:
           filterKey === "sortBy"
             ? undefined
-            : (effectiveOrderBy as
-                | "price-asc"
-                | "price-desc"
-                | "name-asc"
-                | "name-desc") || undefined,
+            : (effectiveOrderBy as "price-asc" | "price-desc" | "name-asc" | "name-desc") ||
+              undefined,
       },
     });
   };
@@ -406,10 +346,7 @@ function ProductsPage() {
               onClick={() => removeFilter("category")}
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-(--primary-clr)/20 text-(--text-clr) hover:bg-(--primary-clr)/30 transition-colors cursor-pointer"
             >
-              <span>
-                Category:{" "}
-                {CATEGORY_NAMES[effectiveCategory] ?? effectiveCategory}
-              </span>
+              <span>Category: {CATEGORY_NAMES[effectiveCategory] ?? effectiveCategory}</span>
               <X className="size-3.5 text-(--secondary-clr)" />
             </button>
           )}
@@ -453,9 +390,7 @@ function ProductsPage() {
               onClick={() => removeFilter("sortBy")}
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-(--primary-clr)/20 text-(--text-clr) hover:bg-(--primary-clr)/30 transition-colors cursor-pointer"
             >
-              <span>
-                Sort: {SORT_LABELS[effectiveOrderBy] ?? effectiveOrderBy}
-              </span>
+              <span>Sort: {SORT_LABELS[effectiveOrderBy] ?? effectiveOrderBy}</span>
               <X className="size-3.5 text-(--secondary-clr)" />
             </button>
           )}
@@ -515,14 +450,10 @@ function ProductsPage() {
             <ProductCard
               key={product.id}
               product={product}
-              selectedProductsIds={
-                user?.role === "ADMIN" ? selectedProductsIds : undefined
-              }
+              selectedProductsIds={user?.role === "ADMIN" ? selectedProductsIds : undefined}
               toggleProductSelection={() => toggleProductSelection(product.id)}
               isInWishlist={wishlistProductsIds?.includes(product.id)}
-              onToggleProductInWishlist={() =>
-                handleToggleProductInWishlist(product.id)
-              }
+              onToggleProductInWishlist={() => handleToggleProductInWishlist(product.id)}
             />
           ))}
         </div>
@@ -534,8 +465,7 @@ function ProductsPage() {
         ref={addProductDialog}
         className="bg-(--bg-clr) text-(--text-clr) fixed top-1/2 left-1/2 -translate-1/2 rounded-2xl w-[90%] md:w-3/4 max-w-2xl backdrop:backdrop-blur-md shadow-2xl border-2 border-(--primary-clr)/30 overflow-hidden"
         onClick={(e) => {
-          if (e.target === addProductDialog.current)
-            addProductDialog.current?.close();
+          if (e.target === addProductDialog.current) addProductDialog.current?.close();
         }}
       >
         <div className="flex items-center justify-between p-6 border-b border-(--primary-clr)/20">
@@ -562,14 +492,12 @@ function ProductsPage() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                addProductForm.handleSubmit();
+                void addProductForm.handleSubmit();
               }}
               className="space-y-6 mt-4"
             >
               <addProductForm.Field name="name">
-                {(field) => (
-                  <FormField field={field} label="Product Name" required />
-                )}
+                {(field) => <FormField field={field} label="Product Name" required />}
               </addProductForm.Field>
 
               <addProductForm.Field name="description">
@@ -624,15 +552,12 @@ function ProductsPage() {
 
               <addProductForm.Field name="imageUrl">
                 {(field) => {
-                  const selectedFile =
-                    addProductForm.state.values.productImage ?? undefined;
+                  const selectedFile = addProductForm.state.values.productImage ?? undefined;
                   const errorMessage =
                     field.state.meta.errors.length > 0
                       ? field.state.meta.errors
                           .map((error) =>
-                            typeof error === "object" &&
-                            error &&
-                            "message" in error
+                            typeof error === "object" && error && "message" in error
                               ? String((error as { message?: unknown }).message)
                               : String(error),
                           )
@@ -706,10 +631,7 @@ function ProductsPage() {
                                 return;
                               }
 
-                              addProductForm.setFieldValue(
-                                "productImage",
-                                file,
-                              );
+                              addProductForm.setFieldValue("productImage", file);
                               addProductForm.setFieldValue("imageUrl", "");
                               field.handleChange("");
                               e.target.value = "";
@@ -832,16 +754,13 @@ function ProductsPage() {
                         </option>
                       ))}
                     </select>
-                    {field.state.meta.isTouched &&
-                      field.state.meta.errors.length > 0 && (
-                        <em className="text-xs text-red-500 font-medium ml-1">
-                          {field.state.meta.errors
-                            .map((err: unknown) =>
-                              err instanceof Error ? err.message : String(err),
-                            )
-                            .join(", ")}
-                        </em>
-                      )}
+                    {field.state.meta.isTouched && field.state.meta.errors.length > 0 && (
+                      <em className="text-xs text-red-500 font-medium ml-1">
+                        {field.state.meta.errors
+                          .map((err: unknown) => (err instanceof Error ? err.message : String(err)))
+                          .join(", ")}
+                      </em>
+                    )}
                   </div>
                 )}
               </addProductForm.Field>

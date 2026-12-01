@@ -32,11 +32,7 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
-      <ToastContainer
-        autoClose={3000}
-        position="bottom-right"
-        theme="colored"
-      />
+      <ToastContainer autoClose={3000} position="bottom-right" theme="colored" />
     </QueryClientProvider>
   </StrictMode>,
 );

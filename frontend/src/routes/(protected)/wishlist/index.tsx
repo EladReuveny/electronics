@@ -36,22 +36,16 @@ function WishlistPage() {
 
   const clearWishlistMutation = useMutation({
     mutationFn: () => wishlistsApi.clearWishlist(),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: wishlistsKeys.all }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: wishlistsKeys.all }),
     onError: (err) => handleError(err),
   });
 
   const moveToCartMutation = useMutation({
-    mutationFn: ({
-      productId,
-      quantity,
-    }: {
-      productId: string;
-      quantity?: number;
-    }) => cartsApi.addProductToCart(productId, { quantity }),
+    mutationFn: ({ productId, quantity }: { productId: string; quantity?: number }) =>
+      cartsApi.addProductToCart(productId, { quantity }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: wishlistsKeys.all });
-      queryClient.invalidateQueries({ queryKey: cartsKeys.all });
+      void queryClient.invalidateQueries({ queryKey: wishlistsKeys.all });
+      void queryClient.invalidateQueries({ queryKey: cartsKeys.all });
     },
     onError: (err) => handleError(err),
   });
@@ -59,8 +53,7 @@ function WishlistPage() {
   const removeProductFromWishlistMutation = useMutation({
     mutationFn: ({ productId }: { productId: string }) =>
       wishlistsApi.removeProductFromWishlist(productId),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: wishlistsKeys.all }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: wishlistsKeys.all }),
     onError: (err) => handleError(err),
   });
 

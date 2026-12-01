@@ -38,8 +38,7 @@ function LoginPage() {
   const search = Route.useSearch();
 
   const loginUserMutation = useMutation({
-    mutationFn: (loginUserDto: { email: string; password: string }) =>
-      authApi.login(loginUserDto),
+    mutationFn: (loginUserDto: { email: string; password: string }) => authApi.login(loginUserDto),
 
     onError: (err) => handleError(err),
   });
@@ -58,7 +57,7 @@ function LoginPage() {
       loginUserMutation.mutate(value, {
         onSuccess: (data) => {
           login(data);
-          navigate({
+          void navigate({
             to: search.redirect || "/",
           });
           toast.success("Logged in successfully.");
@@ -79,19 +78,12 @@ function LoginPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            loginForm.handleSubmit();
+            void loginForm.handleSubmit();
           }}
           className="space-y-6"
         >
           <loginForm.Field name="email">
-            {(field) => (
-              <FormField
-                field={field}
-                label="Email Address"
-                type="email"
-                required
-              />
-            )}
+            {(field) => <FormField field={field} label="Email Address" type="email" required />}
           </loginForm.Field>
 
           <loginForm.Field name="password">
@@ -116,9 +108,7 @@ function LoginPage() {
             )}
           </loginForm.Field>
 
-          <loginForm.Subscribe
-            selector={(state) => [state.canSubmit, state.isSubmitting]}
-          >
+          <loginForm.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
             {([canSubmit, isSubmitting]) => (
               <button
                 type="submit"
@@ -141,10 +131,7 @@ function LoginPage() {
 
             <div>
               Don't have an account?{" "}
-              <Link
-                to="/register"
-                className="text-(--secondary-clr) font-bold hover:underline"
-              >
+              <Link to="/register" className="text-(--secondary-clr) font-bold hover:underline">
                 Sign up
               </Link>
             </div>

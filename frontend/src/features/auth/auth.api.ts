@@ -15,32 +15,19 @@ export const authApi = {
     return data;
   },
   register: async (createUserDto: CreateUserDto): Promise<AuthUser> => {
-    const { data } = await api.post(
-      `${RESOURCE_PREFIX}/register`,
-      createUserDto,
-    );
+    const { data } = await api.post(`${RESOURCE_PREFIX}/register`, createUserDto);
     return data;
   },
   logout: async (): Promise<{ message: string }> => {
     const { data } = await api.post(`${RESOURCE_PREFIX}/logout`);
     return data;
   },
-  forgotPassword: async (
-    forgotPasswordDto: ForgotPasswordDto,
-  ): Promise<{ message: string }> => {
-    const { data } = await api.post(
-      `${RESOURCE_PREFIX}/forgot-password`,
-      forgotPasswordDto,
-    );
+  forgotPassword: async (forgotPasswordDto: ForgotPasswordDto): Promise<{ message: string }> => {
+    const { data } = await api.post(`${RESOURCE_PREFIX}/forgot-password`, forgotPasswordDto);
     return data;
   },
-  resetPassword: async (
-    resetPasswordDto: ResetPasswordDto,
-  ): Promise<{ message: string }> => {
-    const { data } = await api.post(
-      `${RESOURCE_PREFIX}/reset-password`,
-      resetPasswordDto,
-    );
+  resetPassword: async (resetPasswordDto: ResetPasswordDto): Promise<{ message: string }> => {
+    const { data } = await api.post(`${RESOURCE_PREFIX}/reset-password`, resetPasswordDto);
     return data;
   },
 };

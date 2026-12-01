@@ -1,24 +1,7 @@
 import { useForm } from "@tanstack/react-form";
-import {
-  queryOptions,
-  useMutation,
-  useQueryClient,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
-import {
-  createFileRoute,
-  useLocation,
-  useNavigate,
-} from "@tanstack/react-router";
-import {
-  AlertTriangle,
-  Moon,
-  Save,
-  Sun,
-  SunMoon,
-  Trash2,
-  UserPen,
-} from "lucide-react";
+import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, useLocation, useNavigate } from "@tanstack/react-router";
+import { AlertTriangle, Moon, Save, Sun, SunMoon, Trash2, UserPen } from "lucide-react";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import z from "zod";
@@ -67,7 +50,7 @@ const sidebarItems = [
 export const Route = createFileRoute("/(protected)/profile/")({
   component: ProfilePage,
   loader: ({ context }) => {
-    context.queryClient.ensureQueryData(findMeQuery);
+    void context.queryClient.ensureQueryData(findMeQuery);
   },
 });
 
@@ -79,18 +62,12 @@ function ProfilePage() {
   const toggleTheme = useThemeStore((state) => state.toggleTheme);
 
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] =
-    useState(false);
+  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false);
   const queryClient = useQueryClient();
 
   const updateUserMutation = useMutation({
-    mutationFn: ({
-      userId,
-      formData,
-    }: {
-      userId: string;
-      formData: FormData;
-    }) => usersApi.update(userId, formData),
+    mutationFn: ({ userId, formData }: { userId: string; formData: FormData }) =>
+      usersApi.update(userId, formData),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: usersKeys.all }),
     onError: (err) => handleError(err),
   });
@@ -165,7 +142,7 @@ function ProfilePage() {
       onSuccess: (data) => {
         logout();
         toast.success(data.message);
-        navigate({ to: "/" });
+        void navigate({ to: "/" });
       },
     });
   };
@@ -209,20 +186,13 @@ function ProfilePage() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  updateUserForm.handleSubmit();
+                  void updateUserForm.handleSubmit();
                 }}
                 className="mt-4 space-y-6"
               >
                 <div className="grid grid-cols-1 gap-6">
                   <updateUserForm.Field name="email">
-                    {(field) => (
-                      <FormField
-                        field={field}
-                        label="Email"
-                        type="email"
-                        readOnly
-                      />
-                    )}
+                    {(field) => <FormField field={field} label="Email" type="email" readOnly />}
                   </updateUserForm.Field>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -253,9 +223,7 @@ function ProfilePage() {
                           <input
                             id={field.name}
                             name={field.name}
-                            type={
-                              isConfirmPasswordVisible ? "text" : "password"
-                            }
+                            type={isConfirmPasswordVisible ? "text" : "password"}
                             value={field.state.value}
                             onChange={(e) => field.handleChange(e.target.value)}
                             onBlur={field.handleBlur}
@@ -277,9 +245,7 @@ function ProfilePage() {
                     </updateUserForm.Field>
 
                     <updateUserForm.Field name="phone">
-                      {(field) => (
-                        <FormField field={field} label="Phone" type="tel" />
-                      )}
+                      {(field) => <FormField field={field} label="Phone" type="tel" />}
                     </updateUserForm.Field>
                   </div>
 
@@ -288,11 +254,7 @@ function ProfilePage() {
                       const selectedFile = field.state.value;
 
                       return (
-                        <FormField
-                          field={field}
-                          label="Profile Image"
-                          type="file"
-                        >
+                        <FormField field={field} label="Profile Image" type="file">
                           <div className="flex flex-col items-center gap-4 rounded-xl border-2 border-(--primary-clr)/20 bg-(--primary-clr)/5 px-6 py-6">
                             <input
                               id={field.name}
@@ -322,9 +284,7 @@ function ProfilePage() {
 
                             <div className="text-center">
                               <p className="max-w-sm truncate font-semibold">
-                                {selectedFile
-                                  ? selectedFile.name
-                                  : "Choose your profile image"}
+                                {selectedFile ? selectedFile.name : "Choose your profile image"}
                               </p>
 
                               <p className="mt-1 text-xs text-(--text-clr-muted)">
@@ -408,8 +368,7 @@ function ProfilePage() {
 
               <div className="space-y-4">
                 <p className="text-(--text-clr-muted)">
-                  Once you delete your account, there is no going back. Please
-                  be certain.
+                  Once you delete your account, there is no going back. Please be certain.
                 </p>
                 <button
                   type="button"
@@ -418,9 +377,7 @@ function ProfilePage() {
                   className="cursor-pointer flex items-center justify-center gap-2 px-6 py-3 bg-red-500 rounded-lg font-bold hover:brightness-90 active:scale-[97%] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Trash2 className="size-5" />
-                  {deleteUserMutation.isPending
-                    ? "Deleting Account..."
-                    : "Delete Account"}
+                  {deleteUserMutation.isPending ? "Deleting Account..." : "Delete Account"}
                 </button>
               </div>
             </fieldset>

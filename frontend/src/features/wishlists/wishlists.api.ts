@@ -12,14 +12,8 @@ export const wishlistsApi = {
     const { data } = await api.get(`${RESOURCE_PREFIX}/${wishlistId}`);
     return data;
   },
-  update: async (
-    wishlistId: string,
-    updateWishlistDto: UpdateWishlistDto,
-  ): Promise<Wishlist> => {
-    const { data } = await api.patch(
-      `${RESOURCE_PREFIX}/${wishlistId}`,
-      updateWishlistDto,
-    );
+  update: async (wishlistId: string, updateWishlistDto: UpdateWishlistDto): Promise<Wishlist> => {
+    const { data } = await api.patch(`${RESOURCE_PREFIX}/${wishlistId}`, updateWishlistDto);
     return data;
   },
   addProductToWishlist: async (productId: string): Promise<Wishlist> => {
@@ -27,9 +21,7 @@ export const wishlistsApi = {
     return data;
   },
   removeProductFromWishlist: async (productId: string): Promise<Wishlist> => {
-    const { data } = await api.delete(
-      `${RESOURCE_PREFIX}/products/${productId}`,
-    );
+    const { data } = await api.delete(`${RESOURCE_PREFIX}/products/${productId}`);
     return data;
   },
   clearWishlist: async (): Promise<Partial<Wishlist>> => {

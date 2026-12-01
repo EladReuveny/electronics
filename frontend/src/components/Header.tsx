@@ -130,15 +130,11 @@ const Header = ({}: HeaderProps) => {
     },
     onSubmit: ({ value }) => {
       const minPriceNum =
-        value.minPrice !== "" && value.minPrice !== undefined
-          ? Number(value.minPrice)
-          : undefined;
+        value.minPrice !== "" && value.minPrice !== undefined ? Number(value.minPrice) : undefined;
       const maxPriceNum =
-        value.maxPrice !== "" && value.maxPrice !== undefined
-          ? Number(value.maxPrice)
-          : undefined;
+        value.maxPrice !== "" && value.maxPrice !== undefined ? Number(value.maxPrice) : undefined;
 
-      navigate({
+      void navigate({
         to: "/products",
         search: {
           q: value.q?.trim() || undefined,
@@ -153,11 +149,7 @@ const Header = ({}: HeaderProps) => {
               : undefined,
           inStock: value.inStock ? true : undefined,
           sortBy:
-            (value.sortBy as
-              | "price-asc"
-              | "price-desc"
-              | "name-asc"
-              | "name-desc") || undefined,
+            (value.sortBy as "price-asc" | "price-desc" | "name-asc" | "name-desc") || undefined,
         },
       });
 
@@ -168,7 +160,7 @@ const Header = ({}: HeaderProps) => {
   const logoutMutation = useMutation({
     mutationFn: () => authApi.logout(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: usersKeys.all });
+      void queryClient.invalidateQueries({ queryKey: usersKeys.all });
     },
     onError: (err: unknown) => handleError(err),
   });
@@ -191,10 +183,7 @@ const Header = ({}: HeaderProps) => {
         {/* Desktop Navigation */}
         <div className="hidden md:flex items-center gap-5">
           {navBarLinks.map((link, i) => (
-            <div
-              key={`nav-item-${i}`}
-              className="relative group flex flex-col items-center"
-            >
+            <div key={`nav-item-${i}`} className="relative group flex flex-col items-center">
               {link.title === "Categories" ? (
                 <span
                   title={link.title}
@@ -277,9 +266,7 @@ const Header = ({}: HeaderProps) => {
                         {userData?.email.split("@")[0] ?? "My Account"}
                       </p>
 
-                      <p className="truncate text-sm text-(--text-clr-muted)">
-                        {userData?.email}
-                      </p>
+                      <p className="truncate text-sm text-(--text-clr-muted)">{userData?.email}</p>
 
                       {userData?.role === "ADMIN" && (
                         <span className="bg-(--primary-clr)/15 text-(--primary-clr) text-center text-sm font-bold py-1 px-2 rounded-md block mt-1">
@@ -296,9 +283,7 @@ const Header = ({}: HeaderProps) => {
                         <p className="text-xs font-semibold uppercase text-(--text-clr-muted)">
                           Email
                         </p>
-                        <p className="truncate text-sm">
-                          {userData?.email ?? "Not provided"}
-                        </p>
+                        <p className="truncate text-sm">{userData?.email ?? "Not provided"}</p>
                       </div>
                     </div>
 
@@ -308,9 +293,7 @@ const Header = ({}: HeaderProps) => {
                         <p className="text-xs font-semibold uppercase text-(--text-clr-muted)">
                           Phone
                         </p>
-                        <p className="truncate text-sm">
-                          {userData?.phone || "Not provided"}
-                        </p>
+                        <p className="truncate text-sm">{userData?.phone || "Not provided"}</p>
                       </div>
                     </div>
 
@@ -320,9 +303,7 @@ const Header = ({}: HeaderProps) => {
                         <p className="text-xs font-semibold uppercase text-(--text-clr-muted)">
                           Address
                         </p>
-                        <p className="text-sm">
-                          {userData?.address || "Not provided"}
-                        </p>
+                        <p className="text-sm">{userData?.address || "Not provided"}</p>
                       </div>
                     </div>
                   </div>
@@ -340,18 +321,14 @@ const Header = ({}: HeaderProps) => {
                           <div
                             key={`nav-item-${i}`}
                             className={`overflow-hidden rounded-xl border bg-(--primary-clr)/5 ${
-                              isCategory
-                                ? "border-(--primary-clr)/15"
-                                : "border-(--primary-clr)/10"
+                              isCategory ? "border-(--primary-clr)/15" : "border-(--primary-clr)/10"
                             }`}
                           >
                             {isCategory ? (
                               <div className="flex flex-col group cursor-pointer">
                                 <div className="flex items-center gap-3 px-3 py-2.5 text-(--text-clr)">
                                   <link.Icon className="size-5 text-(--primary-clr)" />
-                                  <span className="text-sm font-semibold">
-                                    {link.title}
-                                  </span>
+                                  <span className="text-sm font-semibold">{link.title}</span>
                                 </div>
 
                                 {(link.sublist?.length ?? 0) > 0 && (
@@ -385,9 +362,7 @@ const Header = ({}: HeaderProps) => {
                                   <link.Icon
                                     className={`size-5 ${isActive ? "fill-(--secondary-clr)" : ""}`}
                                   />
-                                  <span className="text-sm font-semibold">
-                                    {link.title}
-                                  </span>
+                                  <span className="text-sm font-semibold">{link.title}</span>
                                 </div>
 
                                 {isActive && (
@@ -421,7 +396,7 @@ const Header = ({}: HeaderProps) => {
                             logout();
                             setIsProfileOpen(false);
                             toast.success(data.message);
-                            navigate({ to: "/login" });
+                            void navigate({ to: "/login" });
                           },
                         });
                       }}
@@ -459,8 +434,7 @@ const Header = ({}: HeaderProps) => {
         ref={searchDialogRef}
         className="bg-(--bg-clr) text-(--text-clr) fixed top-1/2 left-1/2 -translate-1/2 p-0 rounded-2xl w-[90%] md:w-3/4 max-w-2xl backdrop:backdrop-blur-md shadow-2xl border-2 border-(--primary-clr)/30 overflow-y-auto"
         onClick={(e) => {
-          if (e.target === searchDialogRef.current)
-            searchDialogRef.current?.close();
+          if (e.target === searchDialogRef.current) searchDialogRef.current?.close();
         }}
       >
         <div className="flex items-center justify-between p-6 border-b border-(--primary-clr)/20">
@@ -480,7 +454,7 @@ const Header = ({}: HeaderProps) => {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            searchForm.handleSubmit();
+            void searchForm.handleSubmit();
           }}
           className="p-6 space-y-6"
         >
@@ -539,12 +513,7 @@ const Header = ({}: HeaderProps) => {
                     value={field.state.value}
                     onChange={(e) =>
                       field.handleChange(
-                        e.target.value as
-                          | "SMART_PHONE"
-                          | "TABLET"
-                          | "LAPTOP"
-                          | "TV"
-                          | "",
+                        e.target.value as "SMART_PHONE" | "TABLET" | "LAPTOP" | "TV" | "",
                       )
                     }
                     onBlur={field.handleBlur}

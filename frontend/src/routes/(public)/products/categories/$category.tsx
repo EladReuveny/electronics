@@ -30,11 +30,9 @@ const mapToCategoryName: Record<CategoryParam, string> = {
   televisions: "Televisions",
 };
 
-export const Route = createFileRoute("/(public)/products/categories/$category")(
-  {
-    component: CategoriesPage,
-  },
-);
+export const Route = createFileRoute("/(public)/products/categories/$category")({
+  component: CategoriesPage,
+});
 
 function CategoriesPage() {
   const { category } = Route.useParams();
@@ -43,8 +41,7 @@ function CategoriesPage() {
   const user = useAuthStore((state) => state.user);
 
   const selectedCategory = mapToCategory[category as CategoryParam];
-  const categoryTitle =
-    mapToCategoryName[category as CategoryParam] ?? category;
+  const categoryTitle = mapToCategoryName[category as CategoryParam] ?? category;
 
   const {
     data: products,
@@ -75,23 +72,21 @@ function CategoriesPage() {
   const addProductToWishlistMutation = useMutation({
     mutationFn: ({ productId }: { productId: string }) =>
       wishlistsApi.addProductToWishlist(productId),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: wishlistsKeys.all }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: wishlistsKeys.all }),
     onError: (err) => handleError(err),
   });
 
   const removeProductFromWishlistMutation = useMutation({
     mutationFn: ({ productId }: { productId: string }) =>
       wishlistsApi.removeProductFromWishlist(productId),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: wishlistsKeys.all }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: wishlistsKeys.all }),
     onError: (err) => handleError(err),
   });
 
   const handleToggleProductInWishlist = (productId: string) => {
     if (!user) {
       toast.info("You need to be logged in to manage your wishlist");
-      navigate({ to: "/login" });
+      void navigate({ to: "/login" });
       return;
     }
 
@@ -117,9 +112,7 @@ function CategoriesPage() {
         <div className="h-5 w-24 bg-(--primary-clr)/10 animate-pulse rounded mx-auto" />
       ) : (
         <span className="text-(--text-clr-muted) font-medium">
-          {(products?.length ?? 0) > 0
-            ? `${products?.length} results`
-            : "No results"}
+          {(products?.length ?? 0) > 0 ? `${products?.length} results` : "No results"}
         </span>
       )}
 
@@ -136,9 +129,7 @@ function CategoriesPage() {
               key={product.id}
               product={product}
               isInWishlist={wishlistProductsIds?.includes(product.id)}
-              onToggleProductInWishlist={() =>
-                handleToggleProductInWishlist(product.id)
-              }
+              onToggleProductInWishlist={() => handleToggleProductInWishlist(product.id)}
             />
           ))}
         </div>

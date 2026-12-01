@@ -28,9 +28,7 @@ const StartShopping = ({
 
       <h3 className="text-2xl font-semibold">{text}</h3>
 
-      {description && (
-        <p className="text-(--text-clr-muted) mt-2">{description}</p>
-      )}
+      {description && <p className="text-(--text-clr-muted) mt-2">{description}</p>}
 
       <div className="mt-6 flex items-center gap-4">
         <Link

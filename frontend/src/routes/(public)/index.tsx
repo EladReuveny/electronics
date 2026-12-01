@@ -1,9 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import {
-  createFileRoute,
-  lazyRouteComponent,
-  Link,
-} from "@tanstack/react-router";
+import { createFileRoute, lazyRouteComponent, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   Award,
@@ -195,9 +191,7 @@ function HomePage() {
   });
 
   if (productsAndCategoriesCountError || usersCountError || ordersCountError) {
-    handleError(
-      productsAndCategoriesCountError || usersCountError || ordersCountError,
-    );
+    handleError(productsAndCategoriesCountError || usersCountError || ordersCountError);
   }
 
   return (
@@ -221,10 +215,9 @@ function HomePage() {
           </h1>
 
           <p className="text-lg md:text-xl text-(--text-clr-muted) max-w-2xl mx-auto leading-relaxed">
-            Discover a curated collection of cutting-edge smartphones, powerful
-            laptops, immersive televisions, and versatile tablets.
-            High-performance hardware backed by authentic warranties and rapid
-            delivery.
+            Discover a curated collection of cutting-edge smartphones, powerful laptops, immersive
+            televisions, and versatile tablets. High-performance hardware backed by authentic
+            warranties and rapid delivery.
           </p>
 
           {/* Action Buttons */}
@@ -266,16 +259,12 @@ function HomePage() {
               },
               {
                 title: "Users",
-                value: isUsersCountLoading
-                  ? "-"
-                  : (usersCount?.usersCount ?? 0),
+                value: isUsersCountLoading ? "-" : (usersCount?.usersCount ?? 0),
                 Icon: Users,
               },
               {
                 title: "Orders",
-                value: isOrdersCountLoading
-                  ? "-"
-                  : (ordersCount?.ordersCount ?? 0),
+                value: isOrdersCountLoading ? "-" : (ordersCount?.ordersCount ?? 0),
                 Icon: PackageCheck,
               },
             ].map(({ title, value, Icon }, i) => (
@@ -285,9 +274,7 @@ function HomePage() {
               >
                 <div className="flex items-center justify-center gap-2 mb-0.5">
                   <Icon className="size-5 text-(--secondary-clr)" />
-                  <span className="text-2xl font-black text-(--secondary-clr)">
-                    {value}
-                  </span>
+                  <span className="text-2xl font-black text-(--secondary-clr)">{value}</span>
                 </div>
                 <span className="text-xs text-(--text-clr-muted) uppercase font-semibold tracking-wider">
                   {title}
@@ -309,9 +296,7 @@ function HomePage() {
               <prop.icon className="size-6" />
             </div>
             <div>
-              <h4 className="font-bold text-sm text-(--text-clr)">
-                {prop.title}
-              </h4>
+              <h4 className="font-bold text-sm text-(--text-clr)">{prop.title}</h4>
               <p className="text-xs text-(--text-clr-muted)">{prop.subtitle}</p>
             </div>
           </div>
@@ -324,12 +309,9 @@ function HomePage() {
           <span className="text-xs font-bold uppercase tracking-widest text-(--secondary-clr)">
             Curated Collections
           </span>
-          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight">
-            Shop By Category
-          </h2>
+          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight">Shop By Category</h2>
           <p className="text-(--text-clr-muted) text-sm md:text-base">
-            Explore premium hardware categorized according to your lifestyle and
-            productivity needs.
+            Explore premium hardware categorized according to your lifestyle and productivity needs.
           </p>
         </div>
 
@@ -391,8 +373,8 @@ function HomePage() {
             Built For Seamless Tech Shopping
           </h2>
           <p className="text-(--text-clr-muted) text-sm md:text-base">
-            From smart inventory filtering to one-tap wishlist sync, every
-            feature is crafted for maximum ease and speed.
+            From smart inventory filtering to one-tap wishlist sync, every feature is crafted for
+            maximum ease and speed.
           </p>
         </div>
 
@@ -407,9 +389,7 @@ function HomePage() {
                 <div className="size-12 rounded-xl bg-(--primary-clr)/20 border border-(--primary-clr)/30 flex items-center justify-center text-(--secondary-clr)">
                   <Icon className="size-6" />
                 </div>
-                <h3 className="text-xl font-bold text-(--text-clr)">
-                  {feature.title}
-                </h3>
+                <h3 className="text-xl font-bold text-(--text-clr)">{feature.title}</h3>
                 <p className="text-sm text-(--text-clr-muted) leading-relaxed">
                   {feature.description}
                 </p>
@@ -433,10 +413,9 @@ function HomePage() {
             </h2>
 
             <p className="text-(--text-clr-muted) text-base md:text-lg leading-relaxed">
-              Founded on the belief that acquiring top-tier technology should be
-              effortless, reliable, and transparent. Electron⚡cs bridges tech
-              enthusiasts, everyday power users, and creators with world-class
-              gadgets.
+              Founded on the belief that acquiring top-tier technology should be effortless,
+              reliable, and transparent. Electron⚡cs bridges tech enthusiasts, everyday power
+              users, and creators with world-class gadgets.
             </p>
 
             <div className="space-y-3 pt-2">
@@ -445,11 +424,8 @@ function HomePage() {
                   <Star className="size-3.5 fill-(--secondary-clr)" />
                 </div>
                 <p className="text-sm text-(--text-clr-muted)">
-                  <strong className="text-(--text-clr)">
-                    Uncompromising Quality:
-                  </strong>{" "}
-                  Every product undergoes strict inspection and comes with
-                  genuine OEM support.
+                  <strong className="text-(--text-clr)">Uncompromising Quality:</strong> Every
+                  product undergoes strict inspection and comes with genuine OEM support.
                 </p>
               </div>
 
@@ -458,11 +434,8 @@ function HomePage() {
                   <Star className="size-3.5 fill-(--secondary-clr)" />
                 </div>
                 <p className="text-sm text-(--text-clr-muted)">
-                  <strong className="text-(--text-clr)">
-                    Real-Time Stock Accuracy:
-                  </strong>{" "}
-                  Live inventory tracking guarantees that if it's shown in
-                  stock, it's ready to ship.
+                  <strong className="text-(--text-clr)">Real-Time Stock Accuracy:</strong> Live
+                  inventory tracking guarantees that if it's shown in stock, it's ready to ship.
                 </p>
               </div>
 
@@ -471,11 +444,9 @@ function HomePage() {
                   <Star className="size-3.5 fill-(--secondary-clr)" />
                 </div>
                 <p className="text-sm text-(--text-clr-muted)">
-                  <strong className="text-(--text-clr)">
-                    Customer-First Philosophy:
-                  </strong>{" "}
-                  Dedicated support teams ready to answer setup, compatibility,
-                  and ordering queries.
+                  <strong className="text-(--text-clr)">Customer-First Philosophy:</strong>{" "}
+                  Dedicated support teams ready to answer setup, compatibility, and ordering
+                  queries.
                 </p>
               </div>
             </div>
@@ -493,33 +464,25 @@ function HomePage() {
 
           <div className="lg:col-span-5 grid grid-cols-2 gap-4">
             <div className="p-6 rounded-2xl border border-(--primary-clr)/30 bg-(--primary-clr)/10 text-center space-y-2">
-              <span className="text-4xl font-black text-(--secondary-clr)">
-                15k+
-              </span>
+              <span className="text-4xl font-black text-(--secondary-clr)">15k+</span>
               <p className="text-xs md:text-sm text-(--text-clr-muted) font-medium">
                 Satisfied Tech Customers
               </p>
             </div>
             <div className="p-6 rounded-2xl border border-(--primary-clr)/30 bg-(--primary-clr)/10 text-center space-y-2">
-              <span className="text-4xl font-black text-(--secondary-clr)">
-                99.8%
-              </span>
+              <span className="text-4xl font-black text-(--secondary-clr)">99.8%</span>
               <p className="text-xs md:text-sm text-(--text-clr-muted) font-medium">
                 On-Time Delivery Rate
               </p>
             </div>
             <div className="p-6 rounded-2xl border border-(--primary-clr)/30 bg-(--primary-clr)/10 text-center space-y-2">
-              <span className="text-4xl font-black text-(--secondary-clr)">
-                100%
-              </span>
+              <span className="text-4xl font-black text-(--secondary-clr)">100%</span>
               <p className="text-xs md:text-sm text-(--text-clr-muted) font-medium">
                 Secure Encrypted Checkout
               </p>
             </div>
             <div className="p-6 rounded-2xl border border-(--primary-clr)/30 bg-(--primary-clr)/10 text-center space-y-2">
-              <span className="text-4xl font-black text-(--secondary-clr)">
-                24/7
-              </span>
+              <span className="text-4xl font-black text-(--secondary-clr)">24/7</span>
               <p className="text-xs md:text-sm text-(--text-clr-muted) font-medium">
                 Human Tech Support
               </p>

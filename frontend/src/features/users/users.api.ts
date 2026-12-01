@@ -19,10 +19,7 @@ export const usersApi = {
     const { data } = await api.patch(`${RESOURCE_PREFIX}/${userId}`, formData);
     return data;
   },
-  updateUserRole: async (
-    userId: string,
-    role: Role,
-  ): Promise<{ message: string }> => {
+  updateUserRole: async (userId: string, role: Role): Promise<{ message: string }> => {
     const { data } = await api.patch(`${RESOURCE_PREFIX}/${userId}/role`, {
       role,
     });

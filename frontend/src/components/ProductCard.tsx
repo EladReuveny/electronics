@@ -16,9 +16,9 @@ const ProductCard = ({
   product,
   selectedProductsIds,
   toggleProductSelection,
-  isInWishlist: isInWishlist,
+  isInWishlist,
   onToggleProductInWishlist,
-  onMoveToCart: onMoveToCart,
+  onMoveToCart,
 }: ProductCardProps) => {
   return (
     <Link
@@ -54,15 +54,11 @@ const ProductCard = ({
 
       <div className="p-4">
         <div className="flex flex-col gap-1">
-          <h3 className="text-xl font-semibold text-(--secondary-clr)">
-            {product.name}
-          </h3>
+          <h3 className="text-xl font-semibold text-(--secondary-clr)">{product.name}</h3>
           <span className="bg-(--secondary-clr)/15 text-(--secondary-clr) font-bold py-1 px-2 rounded-md text-center">
             {product.category
               .split("_")
-              .map(
-                (word) => word[0].toUpperCase() + word.slice(1).toLowerCase(),
-              )
+              .map((word) => word[0].toUpperCase() + word.slice(1).toLowerCase())
               .join(" ")}
           </span>
           <span className="italic">${product.price.toFixed(2)}</span>{" "}

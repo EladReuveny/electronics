@@ -9,15 +9,11 @@ export const ordersApi = {
     createOrderDto: CreateOrderDto,
     checkoutAttemptId: string,
   ): Promise<{ url?: string }> => {
-    const { data } = await api.post(
-      `${RESOURCE_PREFIX}/checkout`,
-      createOrderDto,
-      {
-        headers: {
-          "idempotency-key": checkoutAttemptId,
-        },
+    const { data } = await api.post(`${RESOURCE_PREFIX}/checkout`, createOrderDto, {
+      headers: {
+        "idempotency-key": checkoutAttemptId,
       },
-    );
+    });
     return data;
   },
   findAll: async (): Promise<Order[]> => {
@@ -32,14 +28,8 @@ export const ordersApi = {
     const { data } = await api.get(`${RESOURCE_PREFIX}/${orderId}`);
     return data;
   },
-  update: async (
-    orderId: string,
-    updateOrderDto: UpdateOrderDto,
-  ): Promise<Order> => {
-    const { data } = await api.patch(
-      `${RESOURCE_PREFIX}/${orderId}`,
-      updateOrderDto,
-    );
+  update: async (orderId: string, updateOrderDto: UpdateOrderDto): Promise<Order> => {
+    const { data } = await api.patch(`${RESOURCE_PREFIX}/${orderId}`, updateOrderDto);
     return data;
   },
   remove: async (orderId: string): Promise<void> => {
