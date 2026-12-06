@@ -54,7 +54,6 @@ export class AuthController {
   }
 
   @Post('logout')
-  @UseGuards(JwtGuard)
   logout(@Res() res: Response) {
     res.clearCookie('access-token');
 

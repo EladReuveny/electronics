@@ -4,37 +4,57 @@ services:
       context: .
     container_name: electronics-server
     env_file:
-      - .env
+      - .env.docker
     ports:
       - ${PORT:-3000}:3000
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
   db:
     image: postgres:17-alpine
+    container_name: electronics-db
     restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-electronics_db}
     volumes:
       - db-data:/var/lib/postgresql/data
-    container_name: electronics-db
     ports:
       - ${DB_PORT:-5432}:5432
     healthcheck:
-      test: ['CMD', 'pg_isready']
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-electronics_db}']
       interval: 10s
       timeout: 5s
       retries: 5
-    depends_on:
-      redis:
-        condition: service_healthy
 
   redis:
     image: redis:7.2-alpine
-    restart: always
     container_name: electronics-redis
+    restart: always
     ports:
       - ${REDIS_PORT:-6379}:6379
     healthcheck:
       test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: electronics-rabbitmq
+    ports:
+      - ${RABBITMQ_PORT:-5672}:5672
+      - ${RABBITMQ_MANAGEMENT_PORT:-15672}:15672
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', 'ping']
       interval: 10s
       timeout: 5s
       retries: 5
