@@ -5,7 +5,7 @@ import { DB_CLIENT } from '@app/infrastructure/db/db.constants';
 import {
   REDIS_CACHE_TTL_SECONDS,
   REDIS_CLIENT,
-} from '@app/infrastructure/redis/redis.constants';
+} from '@app/infrastructure/redis/redis.provider';
 import { RedisService } from '@app/infrastructure/redis/redis.service';
 import {
   Inject,

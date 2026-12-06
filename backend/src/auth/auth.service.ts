@@ -1,8 +1,11 @@
 import { getError } from '@app/common/utils/utils';
 import { NotificationsService } from '@app/infrastructure/notifications/notifications.service';
+import { RABBITMQ_PUBLISHER } from '@app/infrastructure/rabbitmq/rabbitmq-publisher.provider';
+import { RABBITMQ_CONSTANTS } from '@app/infrastructure/rabbitmq/rabbitmq.constants';
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -12,6 +15,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { Logger } from 'pino-nestjs';
+import { type Publisher } from 'rabbitmq-client';
 import { UsersService } from '../users/users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { LoginUserDto } from './dto/login-user.dto';
@@ -26,6 +30,7 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly notificationsService: NotificationsService,
     private readonly logger: Logger,
+    @Inject(RABBITMQ_PUBLISHER) private readonly pub: Publisher,
   ) {}
 
   async login(
@@ -82,11 +87,22 @@ export class AuthService {
       throw new InternalServerErrorException('Failed to create user');
     }
 
-    void this.notificationsService
-      .sendWelcomeEmail(newUser.email)
-      .catch((err: unknown) => {
-        this.logger.error(`Failed to send welcome email: ${getError(err)}`);
-      });
+    try {
+      await this.pub.send(
+        {
+          exchange: RABBITMQ_CONSTANTS.EXCHANGE,
+          routingKey:
+            RABBITMQ_CONSTANTS.NOTIFICATIONS.TOPICS.EVENT_PATTERN
+              .SEND_WELCOME_EMAIL,
+          durable: true,
+        },
+        { email: newUser.email },
+      );
+    } catch (err: unknown) {
+      this.logger.error(
+        `Failed to send welcome email to user with email ${newUser.email}: ${getError(err)}`,
+      );
+    }
 
     const payload: JwtPayload = {
       sub: newUser.id,
@@ -115,13 +131,22 @@ export class AuthService {
     const user = await this.usersService.findUserByEmail(email);
 
     if (user) {
-      void this.notificationsService
-        .sendPasswordResetEmail(user)
-        .catch((err: unknown) => {
-          this.logger.error(
-            `Failed to send password reset email to user with email ${email}: ${getError(err)}`,
-          );
-        });
+      try {
+        await this.pub.send(
+          {
+            exchange: RABBITMQ_CONSTANTS.EXCHANGE,
+            routingKey:
+              RABBITMQ_CONSTANTS.NOTIFICATIONS.TOPICS.EVENT_PATTERN
+                .SEND_PASSWORD_RESET_EMAIL,
+            durable: true,
+          },
+          user,
+        );
+      } catch (err: unknown) {
+        this.logger.error(
+          `Failed to send password reset email to user with email ${email}: ${getError(err)}`,
+        );
+      }
     }
 
     return {

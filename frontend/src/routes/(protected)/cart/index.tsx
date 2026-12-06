@@ -5,8 +5,9 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { CheckCircle, Heart, Minus, ShoppingCart, XCircle } from "lucide-react";
+import { toast } from "react-toastify";
 import LoadingSpinner from "../../../components/LoadingSpinner";
 import PageTitle from "../../../components/PageTitle";
 import StartShopping from "../../../components/StartShopping";
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/(protected)/cart/")({
 
 function CartPage() {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const { data: user, isLoading: isLoadingUser, error: userError } = useSuspenseQuery(findMeQuery);
 
@@ -87,6 +89,12 @@ function CartPage() {
 
   const handleCheckout = () => {
     if (!confirm("Are you sure you want to proceed to checkout?")) {
+      return;
+    }
+
+    if (!user?.address) {
+      toast.info("Please add a shipping address to complete checkout");
+      void navigate({ to: "/profile" });
       return;
     }
 

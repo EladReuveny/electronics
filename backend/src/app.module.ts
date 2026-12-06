@@ -1,5 +1,7 @@
 import { CloudinaryModule } from '@app/infrastructure/cloudinary/cloudinary.module';
 import { NotificationsModule } from '@app/infrastructure/notifications/notifications.module';
+import { PaymentsModule } from '@app/infrastructure/payments/payments.module';
+import { RabbitmqModule } from '@app/infrastructure/rabbitmq/rabbitmq.module';
 import { RedisModule } from '@app/infrastructure/redis/redis.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -16,7 +18,6 @@ import { OrdersModule } from './orders/orders.module';
 import { ProductsModule } from './products/products.module';
 import { UsersModule } from './users/users.module';
 import { WishlistsModule } from './wishlists/wishlists.module';
-import { PaymentsModule } from '@app/infrastructure/payments/payments.module';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { PaymentsModule } from '@app/infrastructure/payments/payments.module';
     ]),
     DbModule,
     RedisModule,
+    RabbitmqModule,
     CloudinaryModule,
     JwtModule.registerAsync({
       global: true,

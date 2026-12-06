@@ -3,8 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as Nodemailer from 'nodemailer';
 import { User } from '../db/schema.types';
-import { NOTIFICATION_CLIENT } from './notifications.constants';
 import { JwtPayload } from '../../../../src/auth/types/auth.types';
+import { NOTIFICATION_CLIENT } from './notifications.provider';
 
 @Injectable()
 export class NotificationsService {

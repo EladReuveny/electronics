@@ -56,17 +56,21 @@ export class OrdersController {
 
   @Get(':orderId')
   @UseGuards(JwtGuard)
-  findOne(@Param('orderId') orderId: string) {
-    return this.ordersService.findOne(orderId);
+  findOne(
+    @CurrentUser('sub') userId: string,
+    @Param('orderId') orderId: string,
+  ) {
+    return this.ordersService.findOne(userId, orderId);
   }
 
   @Patch(':orderId')
   @UseGuards(JwtGuard)
   update(
+    @CurrentUser('sub') userId: string,
     @Param('orderId') orderId: string,
     @Body() updateOrderDto: UpdateOrderDto,
   ) {
-    return this.ordersService.update(orderId, updateOrderDto);
+    return this.ordersService.update(userId, orderId, updateOrderDto);
   }
 
   @Delete(':orderId')

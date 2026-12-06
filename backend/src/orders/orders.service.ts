@@ -7,12 +7,13 @@ import type {
   Order,
   Product,
 } from '@app/infrastructure/db/schema.types';
-import { NotificationsService } from '@app/infrastructure/notifications/notifications.service';
-import { STRIPE_CLIENT } from '@app/infrastructure/payments/providers/stripe.provider';
+import { PaymentsService } from '@app/infrastructure/payments/payments.service';
+import { RABBITMQ_PUBLISHER } from '@app/infrastructure/rabbitmq/rabbitmq-publisher.provider';
+import { RABBITMQ_CONSTANTS } from '@app/infrastructure/rabbitmq/rabbitmq.constants';
 import {
   REDIS_CACHE_TTL_SECONDS,
   REDIS_CLIENT,
-} from '@app/infrastructure/redis/redis.constants';
+} from '@app/infrastructure/redis/redis.provider';
 import { RedisService } from '@app/infrastructure/redis/redis.service';
 import {
   BadGatewayException,
@@ -22,11 +23,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { and, count, eq, gte, sql } from 'drizzle-orm';
+import { and, count, eq, gte, ne, sql } from 'drizzle-orm';
 import XMLBuilder from 'fast-xml-builder';
 import Redis from 'ioredis';
 import { Logger } from 'pino-nestjs';
+import { type Publisher } from 'rabbitmq-client';
 import Stripe from 'stripe';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
@@ -38,11 +39,10 @@ export class OrdersService {
   constructor(
     @Inject(DB_CLIENT) private readonly db: Db,
     private readonly logger: Logger,
-    private readonly notificationsService: NotificationsService,
     @Inject(REDIS_CLIENT) private readonly redis: Redis,
     private readonly redisService: RedisService,
-    @Inject(STRIPE_CLIENT) private readonly stripe: Stripe,
-    private readonly configService: ConfigService,
+    private readonly paymentsService: PaymentsService,
+    @Inject(RABBITMQ_PUBLISHER) private readonly pub: Publisher,
   ) {}
 
   async checkout(
@@ -85,36 +85,19 @@ export class OrdersService {
     });
 
     try {
-      const session = await this.stripe.checkout.sessions.create(
-        {
-          mode: 'payment',
-          customer_email: user?.email,
-          line_items: cart.items.map((item) => ({
-            price_data: {
-              currency: 'usd',
-              product_data: {
-                name: item.product?.name ?? '',
-                description: item.product?.description ?? '',
-                images: [item.product?.imageUrl ?? ''],
-              },
-              unit_amount: Math.round((item.product?.price ?? 0) * 100),
-            },
-            quantity: item.quantity,
-          })),
-          metadata: {
-            userId,
-            shippingAddress: createOrderDto.shippingAddress,
+      const createdCheckoutSessionResults =
+        await this.paymentsService.createStripeCheckoutSession({
+          user: {
+            id: userId,
+            email: user?.email ?? '',
           },
-          success_url: `${this.configService.getOrThrow<string>('FRONTEND_URL')}/orders?success=true&sessionId={CHECKOUT_SESSION_ID}`,
-          cancel_url: `${this.configService.getOrThrow<string>('FRONTEND_URL')}/cart?cancelled=true`,
-        },
-        {
-          idempotencyKey: `checkout:${checkoutAttemptId}`,
-        },
-      );
+          cart,
+          checkoutAttemptId,
+          createOrderDto,
+        });
 
       return {
-        url: session.url,
+        url: createdCheckoutSessionResults.url,
       };
     } catch (err: unknown) {
       this.logger.error(err);
@@ -122,7 +105,7 @@ export class OrdersService {
     }
   }
 
-  async handleStripeWebhook(session: Stripe.Checkout.Session) {
+  async createOrderFromStripeSession(session: Stripe.Checkout.Session) {
     if (session.payment_status !== 'paid') {
       return;
     }
@@ -161,8 +144,8 @@ export class OrdersService {
         .insert(orders)
         .values({
           totalCost,
-          shippingAddress: shippingAddress,
-          userId: userId,
+          shippingAddress,
+          userId,
           stripeSessionId: sessionId,
         })
         .onConflictDoNothing({
@@ -228,16 +211,23 @@ export class OrdersService {
         );
       }
 
-      void this.notificationsService
-        .sendOrderConfirmationEmail(user.email, order.id)
-        .catch((err: unknown) => {
-          this.logger.error(
-            `Failed to send order confirmation email for order with id ${order.id}: ${getError(err)}`,
-          );
-        });
+      await this.pub.send(
+        {
+          exchange: RABBITMQ_CONSTANTS.EXCHANGE,
+          routingKey:
+            RABBITMQ_CONSTANTS.NOTIFICATIONS.TOPICS.EVENT_PATTERN
+              .SEND_ORDER_CONFIRMATION_EMAIL,
+          durable: true,
+        },
+        {
+          email: user.email,
+          orderId: order.id,
+        },
+      );
     } catch (err: unknown) {
-      this.logger.error(getError(err));
-      throw err;
+      this.logger.error(
+        `Failed to send order confirmation email for order with id ${order.id}: ${getError(err)}`,
+      );
     }
 
     await this.redisService.invalidateCacheByKeys([
@@ -302,8 +292,8 @@ export class OrdersService {
     return xml;
   }
 
-  async findOne(orderId: string) {
-    const key = `orders:${orderId}`;
+  async findOne(userId: string, orderId: string) {
+    const key = `orders:users:${userId}:${orderId}`;
     const cachedOrder = await this.redis.get(key);
 
     if (cachedOrder) {
@@ -315,6 +305,7 @@ export class OrdersService {
     const order = await this.db.query.orders.findFirst({
       where: {
         id: orderId,
+        userId,
       },
       with: { items: { with: { product: true } } },
     });
@@ -328,11 +319,15 @@ export class OrdersService {
     return order;
   }
 
-  async update(orderId: string, updateOrderDto: UpdateOrderDto) {
+  async update(
+    userId: string,
+    orderId: string,
+    updateOrderDto: UpdateOrderDto,
+  ) {
     const [updatedOrder] = await this.db
       .update(orders)
       .set(updateOrderDto)
-      .where(eq(orders.id, orderId))
+      .where(and(eq(orders.userId, userId), eq(orders.id, orderId)))
       .returning({ id: orders.id, userId: orders.userId });
 
     if (!updatedOrder) {
@@ -343,8 +338,8 @@ export class OrdersService {
       'orders',
       'orders:count',
       'orders:xml',
-      `orders:${orderId}`,
       `orders:users:${updatedOrder.userId}`,
+      `orders:users:${updatedOrder.userId}:${orderId}`,
     ]);
 
     return this.db.query.orders.findFirst({
@@ -378,9 +373,10 @@ export class OrdersService {
       'orders',
       'orders:count',
       'orders:xml',
-      `orders:${orderId}`,
-      `orders:users:${deletedOrder.userId}`,
     ]);
+    await this.redisService.deleteKeysByPattern(
+      `orders:users:${deletedOrder.userId}*`,
+    );
   }
 
   async findUserOrders(userId: string) {
@@ -462,6 +458,25 @@ export class OrdersService {
     }
 
     const result = await this.db.transaction(async (tx) => {
+      const [canceled] = await tx
+        .update(orders)
+        .set({ status: 'CANCELED' })
+        .where(
+          and(
+            eq(orders.id, orderId),
+            eq(orders.userId, userId),
+            ne(orders.status, 'CANCELED'),
+            ne(orders.status, 'DELIVERED'),
+          ),
+        )
+        .returning({ id: orders.id });
+
+      if (!canceled) {
+        throw new BadRequestException(
+          `Order with id ${orderId} can no longer be cancelled`,
+        );
+      }
+
       for (const item of order.items) {
         await tx
           .update(products)
@@ -471,25 +486,14 @@ export class OrdersService {
           .where(eq(products.id, item.productId));
       }
 
-      await tx
-        .update(orders)
-        .set({
-          status: 'CANCELED',
-        })
-        .where(eq(orders.id, orderId));
-
       return {
         status: HttpStatus.OK,
         message: 'Order cancelled successfully',
       };
     });
 
-    await this.redisService.invalidateCacheByKeys([
-      'orders',
-      'orders:xml',
-      `orders:${orderId}`,
-      `orders:users:${userId}`,
-    ]);
+    await this.redisService.invalidateCacheByKeys(['orders', 'orders:xml']);
+    await this.redisService.deleteKeysByPattern(`orders:users:${userId}*`);
     await this.redisService.deleteKeysByPattern('products*');
 
     return result;

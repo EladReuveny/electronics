@@ -9,7 +9,7 @@ import type {
 import {
   REDIS_CACHE_TTL_SECONDS,
   REDIS_CLIENT,
-} from '@app/infrastructure/redis/redis.constants';
+} from '@app/infrastructure/redis/redis.provider';
 import { RedisService } from '@app/infrastructure/redis/redis.service';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq, sql } from 'drizzle-orm';
