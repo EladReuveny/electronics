@@ -63,7 +63,7 @@ The backend is organized as a modular monolith: feature modules live under `back
 - 🐇 Event-driven architecture with RabbitMQ: welcome, order-confirmation, and password-reset emails plus Stripe webhook order creation are handled asynchronously
 - 📝 Structured request and application logging with Pino
 - 🖼️ Cloud image storage and delivery through Cloudinary
-- ✉️ Transactional emails through Nodemailer
+- ✉️ Transactional emails through Resend
 
 ---
 
@@ -128,7 +128,7 @@ It uses Tailwind CSS 4 with Flexbox and Grid utilities, along with conditional r
 | [cookie-parser](https://github.com/expressjs/cookie-parser)           | Cookie handling for auth tokens                                 |
 | [@nestjs/config](https://docs.nestjs.com/techniques/configuration)   | Environment-based configuration management                      |
 | [Cloudinary](https://cloudinary.com/)                                 | Cloud image storage and media delivery                          |
-| [Nodemailer](https://nodemailer.com/)                                 | Email notifications and transactional messages                  |
+| [Resend](https://resend.com/)                                          | Email notifications and transactional messages                  |
 | [fast-xml-builder](https://www.npmjs.com/package/fast-xml-builder)    | XML generation for admin order exports                          |
 | [Helmet](https://helmetjs.github.io/)                                 | Security headers for the HTTP server                            |
 | [class-validator](https://github.com/typestack/class-validator)       | Request validation and DTO rules                                |
@@ -225,7 +225,7 @@ The latest version includes a dark, modern UI with better accessibility and impr
 - Redis
 - A RabbitMQ broker (the Docker Compose setup does not include one — run it locally or use a hosted instance)
 - A [Stripe](https://dashboard.stripe.com/register) account (test mode keys are enough for development)
-- Cloudinary and SMTP credentials
+- Cloudinary and Resend credentials
 
 ### Backend (Node.js + NestJS)
 
@@ -249,12 +249,8 @@ COOKIE_MAX_AGE_MS=604800000
 FRONTEND_URL=http://localhost:5173
 REDIS_URL=redis://<host>:6379
 RABBITMQ_URL=amqp://<user>:<password>@<host>:5672
-SMTP_HOST=smtp.example.com
-SMTP_PORT=587
-SMTP_USER=<your_smtp_user>
-SMTP_PASSWORD=<your_smtp_password>
 SMTP_FROM=no-reply@example.com
-SMTP_FROM_NAME=Electronics Store
+RESEND_API_KEY=<your_resend_api_key>
 CLOUDINARY_URL=cloudinary://<api_key>:<api_secret>@<cloud_name>
 CLOUDINARY_API_KEY=<your_cloudinary_api_key>
 CLOUDINARY_API_SECRET=<your_cloudinary_api_secret>

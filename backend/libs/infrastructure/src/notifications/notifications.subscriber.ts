@@ -45,42 +45,51 @@ export class NotificationsSubscriber {
     );
   }
 
-  private async handleMessage(message: AsyncMessage) {
+  private async handleMessage(message: AsyncMessage): Promise<ConsumerStatus> {
     const payload: unknown = message.body;
 
-    switch (message.routingKey) {
-      case RABBITMQ_CONSTANTS.NOTIFICATIONS.TOPICS.EVENT_PATTERN
-        .SEND_WELCOME_EMAIL:
-        await this.notificationsService.sendWelcomeEmail(
-          (payload as { email: string }).email,
-        );
-        this.logger.log(
-          `Queued welcome email to: ${(payload as { email: string }).email}`,
-        );
-        break;
+    try {
+      switch (message.routingKey) {
+        case RABBITMQ_CONSTANTS.NOTIFICATIONS.TOPICS.EVENT_PATTERN
+          .SEND_WELCOME_EMAIL:
+          await this.notificationsService.sendWelcomeEmail(
+            (payload as { email: string }).email,
+          );
+          this.logger.log(
+            `Queued welcome email to: ${(payload as { email: string }).email}`,
+          );
+          break;
 
-      case RABBITMQ_CONSTANTS.NOTIFICATIONS.TOPICS.EVENT_PATTERN
-        .SEND_ORDER_CONFIRMATION_EMAIL:
-        await this.notificationsService.sendOrderConfirmationEmail(
-          (payload as { email: string; orderId: string }).email,
-          (payload as { email: string; orderId: string }).orderId,
-        );
-        this.logger.log(
-          `Queued order confirmation email to: ${(payload as { email: string; orderId: string }).email}`,
-        );
-        break;
+        case RABBITMQ_CONSTANTS.NOTIFICATIONS.TOPICS.EVENT_PATTERN
+          .SEND_ORDER_CONFIRMATION_EMAIL:
+          await this.notificationsService.sendOrderConfirmationEmail(
+            (payload as { email: string; orderId: string }).email,
+            (payload as { email: string; orderId: string }).orderId,
+          );
+          this.logger.log(
+            `Queued order confirmation email to: ${(payload as { email: string; orderId: string }).email}`,
+          );
+          break;
 
-      case RABBITMQ_CONSTANTS.NOTIFICATIONS.TOPICS.EVENT_PATTERN
-        .SEND_PASSWORD_RESET_EMAIL:
-        await this.notificationsService.sendPasswordResetEmail(payload as User);
-        this.logger.log(
-          `Queued password reset email to: ${(payload as User).email}`,
-        );
-        break;
+        case RABBITMQ_CONSTANTS.NOTIFICATIONS.TOPICS.EVENT_PATTERN
+          .SEND_PASSWORD_RESET_EMAIL:
+          await this.notificationsService.sendPasswordResetEmail(
+            payload as User,
+          );
+          this.logger.log(
+            `Queued password reset email to: ${(payload as User).email}`,
+          );
+          break;
 
-      default:
-        this.logger.warn(`Unknown routing key: ${message.routingKey}`);
-        return ConsumerStatus.DROP;
+        default:
+          this.logger.warn(`Unknown routing key: ${message.routingKey}`);
+          return ConsumerStatus.DROP;
+      }
+
+      return ConsumerStatus.ACK;
+    } catch (err: unknown) {
+      this.logger.error(`Failed to handle message: ${getError(err)}`);
+      return ConsumerStatus.DROP;
     }
   }
 }

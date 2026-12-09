@@ -5,6 +5,7 @@ An advanced full-stack e-commerce application for electronics, built with a mode
 - ⚙️ Backend: Node.js + NestJS 11
 - 💻 Frontend: React 19 + TypeScript + Vite+
 - 🗄️ Database: PostgreSQL + Redis
+- 🐇 Messaging: RabbitMQ (event-driven architecture for heavy background tasks, such as notifications, orders, etc)
 - 💳 Payments: Stripe
 - 🤖 CI/CD: GitHub Actions
 
@@ -28,6 +29,8 @@ An advanced full-stack e-commerce application for electronics, built with a mode
 ## Overview
 
 This application supports two roles: User and Admin, and provides a complete shopping flow from browsing products to secure online payment and order management. The backend handles authentication, product and inventory logic, cart and wishlist operations, Stripe payment processing, order processing, notifications, and infrastructure services. The frontend provides the shopping experience, dashboard UI, and user interactions.
+
+The backend is organized as a modular monolith: feature modules live under `backend/src` (auth, products, carts, wishlists, orders, users), while shared infrastructure (RabbitMQ, payments, notifications) and common utilities are packaged in `backend/libs` (`infrastructure` and `common`).
 
 ---
 
@@ -57,9 +60,10 @@ This application supports two roles: User and Admin, and provides a complete sho
 - 🔒 Password hashing with bcrypt and JWT-based sessions delivered via cookies
 - 🛡️ Security headers (Helmet), request validation (class-validator), and rate limiting (NestJS Throttler)
 - ⚡ Redis caching for fast reads and performance
+- 🐇 Event-driven architecture with RabbitMQ: welcome, order-confirmation, and password-reset emails plus Stripe webhook order creation are handled asynchronously
 - 📝 Structured request and application logging with Pino
 - 🖼️ Cloud image storage and delivery through Cloudinary
-- ✉️ Transactional emails through Nodemailer
+- ✉️ Transactional emails through Resend
 
 ---
 
@@ -69,6 +73,7 @@ Payments are integrated on the backend using the official [Stripe Node.js SDK](h
 
 - Order totals are calculated on the server from the stored product prices, never trusted from the client
 - Payment results are linked back to the corresponding order so its status stays in sync
+- Stripe webhook events are published to RabbitMQ and processed asynchronously, decoupling payment handling from the HTTP request cycle
 - Stripe keys are read from environment variables (see [Setup Instructions](#setup-instructions))
 - Use Stripe **test mode** keys and [test cards](https://docs.stripe.com/testing) during development
 
@@ -116,13 +121,14 @@ It uses Tailwind CSS 4 with Flexbox and Grid utilities, along with conditional r
 | [Drizzle ORM](https://orm.drizzle.team/)                              | Type-safe SQL database access, migrations, and Drizzle Studio   |
 | [node-postgres (pg)](https://node-postgres.com/)                      | PostgreSQL client driver                                        |
 | [Redis](https://redis.io/) + [ioredis](https://github.com/redis/ioredis) | In-memory caching and fast session or performance enhancement |
+| [RabbitMQ](https://www.rabbitmq.com/) (`rabbitmq-client`)     | Message broker for async notifications and Stripe webhook processing |
 | [Stripe](https://stripe.com/docs/api?lang=node)                       | Online payment processing                                       |
 | [JWT](https://jwt.io/) (`@nestjs/jwt`)                                | Secure authentication and session token management              |
 | [bcrypt](https://github.com/kelektiv/node.bcrypt.js)                  | Secure password hashing                                         |
 | [cookie-parser](https://github.com/expressjs/cookie-parser)           | Cookie handling for auth tokens                                 |
 | [@nestjs/config](https://docs.nestjs.com/techniques/configuration)   | Environment-based configuration management                      |
 | [Cloudinary](https://cloudinary.com/)                                 | Cloud image storage and media delivery                          |
-| [Nodemailer](https://nodemailer.com/)                                 | Email notifications and transactional messages                  |
+| [Resend](https://resend.com/)                                          | Email notifications and transactional messages                  |
 | [fast-xml-builder](https://www.npmjs.com/package/fast-xml-builder)    | XML generation for admin order exports                          |
 | [Helmet](https://helmetjs.github.io/)                                 | Security headers for the HTTP server                            |
 | [class-validator](https://github.com/typestack/class-validator)       | Request validation and DTO rules                                |
@@ -217,8 +223,9 @@ The latest version includes a dark, modern UI with better accessibility and impr
 - Node.js 22+
 - PostgreSQL
 - Redis
+- A RabbitMQ broker (the Docker Compose setup does not include one — run it locally or use a hosted instance)
 - A [Stripe](https://dashboard.stripe.com/register) account (test mode keys are enough for development)
-- Cloudinary and SMTP credentials
+- Cloudinary and Resend credentials
 
 ### Backend (Node.js + NestJS)
 
@@ -229,26 +236,25 @@ The latest version includes a dark, modern UI with better accessibility and impr
 npm install
 ```
 
-3. Configure environment variables in a `.env` file or Docker environment:
+3. Configure environment variables in a `.env` file (or use `docker compose` in the `backend/` folder, which also provides PostgreSQL and Redis):
 
 ```env
 NODE_ENV=development
 PORT=3000
-DATABASE_URL=postgresql://<your_db_username>:<your_db_password>@<your_db_host>:5432/<your_db_name>
+SERVER_URL=http://localhost:3000
+DATABASE_URL=postgresql://<user>:<password>@<host>:5432/<db_name>
 JWT_SECRET=<your_secret_key>
 JWT_EXPIRATION_TIME=7d
-REDIS_HOST=<your_redis_host>
-REDIS_PORT=6379
+COOKIE_MAX_AGE_MS=604800000
 FRONTEND_URL=http://localhost:5173
-SMTP_HOST=smtp.example.com
-SMTP_PORT=587
-SMTP_USER=<your_smtp_user>
-SMTP_PASSWORD=<your_smtp_password>
+REDIS_URL=redis://<host>:6379
+RABBITMQ_URL=amqp://<user>:<password>@<host>:5672
 SMTP_FROM=no-reply@example.com
-SMTP_FROM_NAME=Electronics Store
-CLOUDINARY_CLOUD_NAME=<your_cloudinary_cloud_name>
+RESEND_API_KEY=<your_resend_api_key>
+CLOUDINARY_URL=cloudinary://<api_key>:<api_secret>@<cloud_name>
 CLOUDINARY_API_KEY=<your_cloudinary_api_key>
 CLOUDINARY_API_SECRET=<your_cloudinary_api_secret>
+CLOUDINARY_CLOUD_NAME=<your_cloudinary_cloud_name>
 STRIPE_SECRET_KEY=<your_stripe_secret_key>
 STRIPE_WEBHOOK_SECRET=<your_stripe_webhook_secret>
 ```
@@ -267,9 +273,10 @@ npm run db:migrate
 npm run start:dev
 ```
 
-6. For Docker-based setup:
+6. For Docker-based setup (PostgreSQL + Redis are included; RabbitMQ is not):
 
 ```bash
+cd backend
 docker compose up --build
 ```
 
@@ -282,17 +289,25 @@ docker compose up --build
 npm install
 ```
 
-3. Start the development server:
+3. Configure the API endpoint in a `.env` file:
+
+```env
+VITE_API_URL=http://localhost:3000/api/v1
+```
+
+4. Start the development server:
 
 ```bash
 npm run dev
 ```
 
-4. Open the app in the browser at:
+5. Open the app in the browser at:
 
 ```text
 http://localhost:5173
 ```
+
+The backend exposes its REST API under the `api/v1` prefix.
 
 ---
 
@@ -347,12 +362,12 @@ npm run test:e2e    # end-to-end tests
 
 ## CI/CD
 
-This project uses GitHub Actions for continuous integration. On every push and pull request, the workflow performs:
+This project uses GitHub Actions for continuous integration. On every push and pull request, the workflow runs two parallel jobs — **Frontend checks** and **Backend checks** — each performing:
 
 1. Dependency installation with `npm ci`
-2. Linting checks (ESLint for the backend, `vp check` for the frontend)
-3. Formatting validation with Prettier (backend)
-4. Production build verification for both frontend and backend
+2. Linting checks (`npm run check` for the frontend via Vite+, `npm run lint:check` for the backend)
+3. Formatting validation (`npm run format:check` for the backend)
+4. Production build verification (`npm run build` for both)
 
 ---
 

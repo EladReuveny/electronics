@@ -45,19 +45,26 @@ export class OrdersSubscriber {
     );
   }
 
-  private async handleMessage(message: AsyncMessage) {
+  private async handleMessage(message: AsyncMessage): Promise<ConsumerStatus> {
     const payload: unknown = message.body;
 
-    switch (message.routingKey) {
-      case RABBITMQ_CONSTANTS.ORDERS.TOPICS.EVENT_PATTERN
-        .CREATE_ORDER_FROM_STRIPE_SESSION:
-        await this.ordersService.createOrderFromStripeSession(
-          payload as Stripe.Checkout.Session,
-        );
-        break;
-      default:
-        this.logger.warn(`Unknown routing key: ${message.routingKey}`);
-        return ConsumerStatus.DROP;
+    try {
+      switch (message.routingKey) {
+        case RABBITMQ_CONSTANTS.ORDERS.TOPICS.EVENT_PATTERN
+          .CREATE_ORDER_FROM_STRIPE_SESSION:
+          await this.ordersService.createOrderFromStripeSession(
+            payload as Stripe.Checkout.Session,
+          );
+          break;
+        default:
+          this.logger.warn(`Unknown routing key: ${message.routingKey}`);
+          return ConsumerStatus.DROP;
+      }
+
+      return ConsumerStatus.ACK;
+    } catch (err) {
+      this.logger.error(`Failed to handle message: ${getError(err)}`);
+      return ConsumerStatus.DROP;
     }
   }
 }

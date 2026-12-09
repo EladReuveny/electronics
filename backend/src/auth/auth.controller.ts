@@ -1,4 +1,3 @@
-import { JwtGuard } from '@app/common/guards/jwt.guard';
 import {
   Body,
   Controller,
@@ -6,7 +5,6 @@ import {
   HttpStatus,
   Post,
   Res,
-  UseGuards,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Response } from 'express';
